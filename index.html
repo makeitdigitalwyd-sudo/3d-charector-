@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Character Studio — Create, Stage & Speak</title>
+  <title>3D Character Studio — Create, Convert, Stage &amp; Act</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -19,7 +19,6 @@
       margin: 0;
       overflow-x: hidden;
     }
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
@@ -64,7 +63,7 @@
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
   <!-- Top Header -->
-  <header class="h-14 shrink-0 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md px-4 flex items-center justify-between gap-3 z-20">
+  <header class="h-14 shrink-0 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md px-4 flex items-center justify-between gap-2 z-20">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
         <i data-lucide="box" class="w-4 h-4 text-white"></i>
@@ -74,12 +73,16 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-randomize" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer" title="Randomize Character">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-record-video" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-xs font-medium text-white shadow-sm transition cursor-pointer" title="Record & Download Video">
+        <i data-lucide="video" class="w-3.5 h-3.5"></i>
+        <span id="record-btn-label" class="hidden sm:inline">Record Video</span>
+      </button>
+      <button id="btn-randomize" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer" title="Randomize Character">
         <i data-lucide="shuffle" class="w-3.5 h-3.5 text-indigo-400"></i>
         <span class="hidden sm:inline">Randomize</span>
       </button>
-      <button id="btn-save-preset" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition cursor-pointer" title="Save Character">
+      <button id="btn-save-preset" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition cursor-pointer" title="Save Character">
         <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">Save</span>
       </button>
@@ -91,19 +94,26 @@
 
     <!-- Left/Center: 3D Stage Viewport -->
     <section class="relative flex-1 min-h-[340px] sm:min-h-[420px] lg:min-h-0 flex flex-col overflow-hidden bg-slate-950">
-      <!-- 3D Canvas Container -->
       <div id="stage-container" class="relative w-full h-full flex-1 cursor-grab active:cursor-grabbing select-none overflow-hidden">
-        <!-- Three.js canvas injected here -->
+        <iframe id="bg-html-iframe" sandbox="allow-scripts" class="hidden absolute inset-0 w-full h-full border-0 pointer-events-none z-0"></iframe>
+        <video id="bg-video-el" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0"></video>
       </div>
 
-      <!-- Top-left Stage Status / Speaking Badge -->
-      <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
+      <!-- Top-left Stage Status / Acting / Recording Badges -->
+      <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2 pointer-events-none z-20">
+        <div id="recording-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-rose-950/90 border border-rose-500/60 backdrop-blur-md text-xs font-semibold text-rose-200 shadow-lg">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+          </span>
+          <span id="rec-timer">REC 00:00</span>
+        </div>
         <div id="speaking-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/85 border border-emerald-500/40 backdrop-blur-md text-xs font-medium text-emerald-300 shadow-lg">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span>Speaking...</span>
+          <span id="acting-mood-label">Acting: Expressive</span>
         </div>
         <div id="scene-badge" class="px-2.5 py-1 rounded-full bg-slate-900/70 border border-slate-700/60 backdrop-blur-md text-[11px] font-medium text-slate-300">
           Drag to orbit · Scroll to zoom
@@ -111,7 +121,7 @@
       </div>
 
       <!-- Top-right Camera Presets -->
-      <div class="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/80 border border-slate-700/70 backdrop-blur-md p-1 rounded-xl shadow-lg">
+      <div class="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/80 border border-slate-700/70 backdrop-blur-md p-1 rounded-xl shadow-lg z-20">
         <button data-cam="front" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Front</button>
         <button data-cam="angle" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-600/90 text-white transition cursor-pointer">3/4</button>
         <button data-cam="face" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Face</button>
@@ -121,13 +131,13 @@
       </div>
 
       <!-- Live Subtitles Overlay -->
-      <div id="subtitle-overlay" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 max-w-[88%] sm:max-w-lg px-4 py-2 rounded-xl bg-slate-950/80 border border-slate-700/60 backdrop-blur-md text-center text-sm sm:text-base font-medium text-white shadow-xl pointer-events-none transition-opacity duration-200">
+      <div id="subtitle-overlay" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 max-w-[88%] sm:max-w-lg px-4 py-2 rounded-xl bg-slate-950/80 border border-slate-700/60 backdrop-blur-md text-center text-sm sm:text-base font-medium text-white shadow-xl pointer-events-none transition-opacity duration-200 z-20" dir="auto">
       </div>
 
       <!-- Quick Bottom Speak Bar on Stage -->
-      <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2 max-w-2xl mx-auto">
+      <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2 max-w-2xl mx-auto z-20">
         <div class="flex-1 flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md rounded-xl p-1.5 shadow-xl">
-          <input id="quick-speak-input" type="text" placeholder="Type something for your 3D character to say..." class="flex-1 bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none min-w-0" value="Hello! Welcome to my 3D studio. Customize my look or change the background anytime!" />
+          <input id="quick-speak-input" type="text" dir="auto" placeholder="Type English or Arabic text — character feels &amp; acts it out..." class="flex-1 bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none min-w-0" value="Hello! Welcome to my 3D studio. I can feel your words and act them out like a real person!" />
           <button id="btn-quick-speak" type="button" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer">
             <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
             <span>Speak</span>
@@ -141,7 +151,7 @@
     </section>
 
     <!-- Right: Studio Controls Panel -->
-    <aside class="w-full lg:w-[400px] xl:w-[430px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800/80 bg-slate-900/95 flex flex-col max-h-[52vh] lg:max-h-none">
+    <aside class="w-full lg:w-[410px] xl:w-[440px] shrink-0 border-t lg:border-t-0 lg:border-l border-slate-800/80 bg-slate-900/95 flex flex-col max-h-[52vh] lg:max-h-none z-20">
 
       <!-- Navigation Tabs -->
       <nav class="grid grid-cols-3 border-b border-slate-800 bg-slate-900 shrink-0 p-1.5 gap-1">
@@ -162,8 +172,57 @@
       <!-- Scrollable Tab Content -->
       <div class="flex-1 overflow-y-auto p-4 space-y-5">
 
-        <!-- TAB 1: CHARACTER CREATOR -->
+        <!-- TAB 1: CHARACTER CREATOR, IMAGE-TO-3D & GOOGLE SEARCH -->
         <div id="panel-character" class="tab-panel space-y-5">
+
+          <!-- Image-to-3D Converter & Google Character Search -->
+          <div class="p-3 rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-800/60 border border-indigo-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+                Image to 3D Talking Model
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">Auto-Act</span>
+            </div>
+
+            <!-- Upload Image or Paste -->
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-sm transition cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Upload 3D Image</span>
+                <input id="char-image-upload" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btn-paste-hint" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer" title="Press Ctrl+V anywhere to convert a copied image">
+                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Paste (Ctrl+V)</span>
+              </button>
+            </div>
+
+            <!-- Google Search & Direct URL Import -->
+            <div class="space-y-2 pt-1 border-t border-slate-700/60">
+              <label class="text-[11px] font-medium text-slate-300">Search Google for a 3D Character</label>
+              <div class="flex gap-1.5">
+                <input id="google-char-query" type="text" placeholder="e.g. 3d robot, anime hero, cute astronaut" class="flex-1 rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 min-w-0" value="3d cartoon character" />
+                <button id="btn-search-google" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer" title="Search Google Images">
+                  Google
+                </button>
+                <button id="btn-search-web" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition shrink-0 cursor-pointer" title="Find Images Directly">
+                  Find
+                </button>
+              </div>
+
+              <!-- Direct Image URL Input -->
+              <div class="flex gap-1.5">
+                <input id="char-image-url" type="url" placeholder="Paste image URL from Google to convert to 3D..." class="flex-1 rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 min-w-0" />
+                <button id="btn-load-char-url" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer">
+                  Convert
+                </button>
+              </div>
+
+              <!-- Search Results Grid -->
+              <div id="char-search-results" class="hidden grid grid-cols-4 gap-1.5 pt-1 max-h-36 overflow-y-auto"></div>
+            </div>
+          </div>
 
           <!-- Saved Characters Row -->
           <div id="saved-presets-section" class="hidden space-y-2">
@@ -173,21 +232,40 @@
             <div id="saved-presets-list" class="flex flex-wrap gap-1.5"></div>
           </div>
 
+          <!-- Stance / Grounding -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Stance &amp; Grounding</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-stance="grounded" type="button" class="stance-btn py-2 px-3 rounded-xl border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="footprints" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Standing on Floor</span>
+              </button>
+              <button data-stance="floating" type="button" class="stance-btn py-2 px-3 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="feather" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span>Hover / Float</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Character Archetype -->
           <div class="space-y-2">
             <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Character Style</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button data-archetype="humanoid" type="button" class="archetype-btn py-2.5 px-2 rounded-xl border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white flex flex-col items-center gap-1 transition cursor-pointer">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button data-archetype="humanoid" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white flex flex-col items-center gap-1 transition cursor-pointer">
                 <i data-lucide="smile" class="w-4 h-4 text-indigo-400"></i>
                 <span>Stylized</span>
               </button>
-              <button data-archetype="chibi" type="button" class="archetype-btn py-2.5 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <button data-archetype="chibi" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
                 <span>Cute Chibi</span>
               </button>
-              <button data-archetype="robot" type="button" class="archetype-btn py-2.5 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+              <button data-archetype="robot" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
                 <i data-lucide="bot" class="w-4 h-4 text-cyan-400"></i>
                 <span>Mecha Bot</span>
+              </button>
+              <button data-archetype="photo3d" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+                <i data-lucide="scan-face" class="w-4 h-4 text-emerald-400"></i>
+                <span>3D Photo</span>
               </button>
             </div>
           </div>
@@ -221,7 +299,7 @@
           <!-- Expression & Eye Color -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mood & Eyes</label>
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mood &amp; Eyes</label>
               <input id="eye-custom-color" type="color" value="#2563eb" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" title="Custom Eye Color" />
             </div>
             <div class="grid grid-cols-4 gap-1.5">
@@ -290,6 +368,48 @@
             </div>
           </div>
 
+          <!-- Custom 3D / HTML / Video / Image Background -->
+          <div class="space-y-2.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Custom 3D / HTML / Media Background</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-indigo-500/60 hover:border-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-medium text-indigo-200 transition cursor-pointer">
+                <i data-lucide="code-2" class="w-4 h-4 text-indigo-400"></i>
+                <span>Upload HTML File</span>
+                <input id="bg-html-upload" type="file" accept=".html,.htm,text/html" class="hidden" />
+              </label>
+              <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-slate-600 hover:border-indigo-400 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium text-slate-200 transition cursor-pointer">
+                <i data-lucide="image" class="w-4 h-4 text-emerald-400"></i>
+                <span>Image / 360°</span>
+                <input id="bg-image-upload" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-slate-600 hover:border-indigo-400 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium text-slate-200 transition cursor-pointer">
+                <i data-lucide="film" class="w-4 h-4 text-rose-400"></i>
+                <span>Upload Video</span>
+                <input id="bg-video-upload" type="file" accept="video/*" class="hidden" />
+              </label>
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/50">
+                <span class="text-xs text-slate-300">Solid</span>
+                <input id="bg-custom-color" type="color" value="#0f172a" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" />
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/60 cursor-pointer">
+              <div>
+                <div class="text-xs font-medium text-slate-200">Wrap Image as 360° 3D Dome</div>
+                <div class="text-[10px] text-slate-400">Rotates in 3D when you orbit the camera</div>
+              </div>
+              <input id="toggle-360-dome" type="checkbox" class="w-4 h-4 accent-indigo-500 rounded cursor-pointer" />
+            </label>
+
+            <details class="rounded-xl bg-slate-800/40 border border-slate-700/60 p-2.5">
+              <summary class="text-xs font-medium text-slate-300 cursor-pointer select-none">Or paste HTML / 3D scene code</summary>
+              <div class="mt-2 space-y-2">
+                <textarea id="bg-html-code" rows="3" placeholder="<html><body style='margin:0;background:radial-gradient(circle,#312e81,#020617)'>...</body></html>" class="w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+                <button id="btn-apply-html-code" type="button" class="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition cursor-pointer">Apply HTML Background</button>
+              </div>
+            </details>
+          </div>
+
           <!-- Studio Backdrop Gradients -->
           <div class="space-y-2">
             <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Backdrop Gradients</label>
@@ -298,22 +418,6 @@
               <button data-bg="grad-ocean" type="button" class="bg-btn h-12 rounded-xl border border-slate-700/80 transition cursor-pointer" style="background: linear-gradient(135deg, #0ea5e9, #1e3a8a);" title="Ocean Deep"></button>
               <button data-bg="grad-mint" type="button" class="bg-btn h-12 rounded-xl border border-slate-700/80 transition cursor-pointer" style="background: linear-gradient(135deg, #10b981, #0f766e);" title="Emerald Studio"></button>
               <button data-bg="grad-lavender" type="button" class="bg-btn h-12 rounded-xl border border-slate-700/80 transition cursor-pointer" style="background: linear-gradient(135deg, #a855f7, #4338ca);" title="Violet Dream"></button>
-            </div>
-          </div>
-
-          <!-- Custom Color or Image Upload -->
-          <div class="space-y-2.5">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Custom Background</label>
-            <div class="flex items-center gap-2">
-              <label class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-slate-600 hover:border-indigo-400 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium text-slate-200 transition cursor-pointer">
-                <i data-lucide="upload" class="w-4 h-4 text-indigo-400"></i>
-                <span>Upload Image</span>
-                <input id="bg-image-upload" type="file" accept="image/*" class="hidden" />
-              </label>
-              <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/50">
-                <span class="text-xs text-slate-300">Solid</span>
-                <input id="bg-custom-color" type="color" value="#0f172a" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" />
-              </div>
             </div>
           </div>
 
@@ -329,33 +433,49 @@
           </div>
         </div>
 
-        <!-- TAB 3: TEXT-TO-SPEECH & LIP-SYNC -->
+        <!-- TAB 3: TEXT-TO-SPEECH, EMOTION ACTING & ARABIC VOICES -->
         <div id="panel-speak" class="tab-panel hidden space-y-4">
 
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label for="speech-textarea" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Script to Speak</label>
+              <label for="speech-textarea" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Script to Speak &amp; Act</label>
+              <span id="detected-emotion-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">Auto-Feel: Expressive</span>
+            </div>
+            <textarea id="speech-textarea" rows="4" dir="auto" class="w-full rounded-xl bg-slate-800/80 border border-slate-700 p-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 resize-none" placeholder="Enter English or Arabic text — character automatically feels the emotion and acts like a human...">Hello! Welcome to my 3D studio. I can feel your words and act them out like a real person!</textarea>
+            <div class="flex justify-end">
               <span id="char-count" class="text-[11px] text-slate-400">0 chars</span>
             </div>
-            <textarea id="speech-textarea" rows="4" class="w-full rounded-xl bg-slate-800/80 border border-slate-700 p-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 resize-none" placeholder="Enter what you want your 3D character to say...">Hello! Welcome to my 3D studio. Customize my look or change the background anytime!</textarea>
           </div>
 
-          <!-- Quick Sample Scripts -->
+          <!-- Quick Sample Scripts (Emotion + Arabic) -->
           <div class="space-y-1.5">
-            <label class="text-[11px] font-medium text-slate-400">Quick Lines</label>
+            <label class="text-[11px] font-medium text-slate-400">Emotion &amp; Language Lines</label>
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Hey everyone! I'm your new 3D digital host. Let's create something amazing today!">Intro Host</button>
-              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Breaking news from the virtual world: 3D characters can now talk right in your browser!">News Anchor</button>
-              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Whoa! Look at this awesome background. Should we travel to deep space next?">Space Explorer</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Whoa! That is amazing! I am so excited to build this with you!">Excited</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Wait, why did that happen? How should we solve this together?">Curious (?)</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="I am really sorry to hear that. I understand how tough it feels.">Empathetic</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Space Explorer: Look at the stars above us!">Space Explorer</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="مرحباً بكم! أنا سعيد جداً بالتحدث معكم اليوم في الاستوديو!">ترحيب سعيد</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="كيف حالكم؟ هل أنتم مستعدون لتجربة الشخصيات ثلاثية الأبعاد؟">سؤال عربي</button>
             </div>
           </div>
 
-          <!-- Voice Selection -->
-          <div class="space-y-1.5">
-            <label for="voice-select" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Voice</label>
+          <!-- Language Filter & Voice Selection -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="voice-lang-filter" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Language &amp; Voice</label>
+              <select id="voice-lang-filter" class="rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-indigo-500">
+                <option value="all">All Languages</option>
+                <option value="ar">Arabic (العربية)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
             <select id="voice-select" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
-              <option value="">Default System Voice</option>
+              <option value="">Auto / Default Voice</option>
             </select>
+            <p id="arabic-voice-hint" class="hidden text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+              No Arabic system voice detected on this device—lip-sync &amp; acting will still animate, and your browser will attempt Arabic TTS (`ar-SA`).
+            </p>
           </div>
 
           <!-- Pitch & Speed Sliders -->
@@ -386,13 +506,19 @@
           <div class="flex gap-2 pt-1">
             <button id="btn-panel-speak" type="button" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer">
               <i data-lucide="play" class="w-4 h-4"></i>
-              <span>Speak Text</span>
+              <span>Speak &amp; Act</span>
             </button>
             <button id="btn-panel-stop" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-rose-600 border border-slate-700 hover:border-rose-500 text-sm font-semibold text-slate-200 hover:text-white transition cursor-pointer">
               <i data-lucide="square" class="w-4 h-4"></i>
               <span>Stop</span>
             </button>
           </div>
+
+          <!-- Speak & Download Video Button -->
+          <button id="btn-speak-record" type="button" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Speak &amp; Download Video (.webm)</span>
+          </button>
         </div>
 
       </div>
@@ -412,26 +538,37 @@
       const OUTFIT_PALETTE = ['#4f46e5', '#0ea5e9', '#10b981', '#f43f5e', '#f59e0b', '#8b5cf6', '#1e293b', '#e2e8f0'];
 
       const state = {
-        archetype: 'humanoid', // humanoid | chibi | robot
+        stance: 'grounded',    // grounded | floating
+        archetype: 'humanoid', // humanoid | chibi | robot | photo3d
+        photoTextureUrl: null,
+        photoDominantColor: '#4f46e5',
+        photoSkinColor: '#f3c6a5',
         skinColor: '#f3c6a5',
-        hairStyle: 'short',    // short | spiky | bob | bun | mohawk | none
+        hairStyle: 'short',
         hairColor: '#2d1b18',
         eyeColor: '#2563eb',
-        mood: 'happy',         // happy | neutral | surprised | serious
+        mood: 'happy',
         outfitColor: '#4f46e5',
-        eyewear: 'none',       // none | round | shades | visor
-        headwear: 'none',      // none | cap | headphones | crown
+        eyewear: 'none',
+        headwear: 'none',
         background: 'studio-dark',
         customBgColor: '#0f172a',
         customBgTexture: null,
-        lighting: 'studio',    // studio | warm | neon | dramatic
+        customBgImgEl: null,
+        use360Dome: false,
+        customHtmlContent: '',
+        customVideoUrl: null,
+        lighting: 'studio',
         isSpeaking: false,
+        actingEmotion: 'expressive', // excited | curious | empathetic | intense | surprised | expressive
         speechIntensity: 0,
+        gesturePulse: 0,
         showSubtitles: true,
+        currentSubtitle: '',
+        voiceLangFilter: 'all',
         savedPresets: []
       };
 
-      // Load saved presets safely
       try {
         const raw = localStorage.getItem('char_studio_presets_v1');
         if (raw) state.savedPresets = JSON.parse(raw) || [];
@@ -441,10 +578,12 @@
       // 2. THREE.JS SCENE SETUP
       // ==========================================
       const container = document.getElementById('stage-container');
+      const bgHtmlIframe = document.getElementById('bg-html-iframe');
+      const bgVideoEl = document.getElementById('bg-video-el');
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 100);
-      const camTarget = { theta: 0.32, phi: 1.42, radius: 4.8, yOffset: 1.15 };
+      const camera = new THREE.PerspectiveCamera(40, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 120);
+      const camTarget = { theta: 0.28, phi: 1.48, radius: 4.55, yOffset: 1.02 };
       const camCurrent = { ...camTarget };
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -453,10 +592,11 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.domElement.style.position = 'relative';
+      renderer.domElement.style.zIndex = '10';
       container.appendChild(renderer.domElement);
 
-      // Lights
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.68);
       scene.add(ambientLight);
 
       const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
@@ -474,16 +614,16 @@
       fillLight.position.set(-3, 1.5, 3);
       scene.add(fillLight);
 
-      // Root Groups
       const envGroup = new THREE.Group();
       scene.add(envGroup);
 
       const characterRoot = new THREE.Group();
       scene.add(characterRoot);
 
-      // Animated bone/part references
       let rig = {
         bodyGroup: null,
+        upperBody: null,
+        torsoMesh: null,
         headGroup: null,
         leftArm: null,
         rightArm: null,
@@ -499,7 +639,64 @@
       };
 
       // ==========================================
-      // 3. PROCEDURAL 3D CHARACTER BUILDER
+      // 3. IMAGE-TO-3D MODEL CONVERTER
+      // ==========================================
+      function analyzeImageColorsAndConvert(imgSrc, autoSpeak) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          // Sample dominant colors for 3D body & skin
+          try {
+            const c = document.createElement('canvas');
+            c.width = 48;
+            c.height = 48;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, 48, 48);
+            const data = ctx.getImageData(0, 0, 48, 48).data;
+
+            // Center-top for face/skin, bottom-center for outfit
+            let sr = 0, sg = 0, sb = 0, sc = 0;
+            let or = 0, og = 0, ob = 0, oc = 0;
+            for (let y = 0; y < 48; y++) {
+              for (let x = 0; x < 48; x++) {
+                const i = (y * 48 + x) * 4;
+                if (data[i + 3] < 128) continue;
+                if (y >= 10 && y <= 24 && x >= 16 && x <= 32) {
+                  sr += data[i]; sg += data[i + 1]; sb += data[i + 2]; sc++;
+                } else if (y >= 30 && y <= 44 && x >= 14 && x <= 34) {
+                  or += data[i]; og += data[i + 1]; ob += data[i + 2]; oc++;
+                }
+              }
+            }
+            const toHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+            if (sc > 0) state.photoSkinColor = toHex(sr / sc, sg / sc, sb / sc);
+            if (oc > 0) state.photoDominantColor = toHex(or / oc, og / oc, ob / oc);
+          } catch (e) {
+            // CORS-tainted canvas fallback
+            state.photoDominantColor = '#4f46e5';
+            state.photoSkinColor = '#f3c6a5';
+          }
+
+          state.photoTextureUrl = imgSrc;
+          state.archetype = 'photo3d';
+          state.outfitColor = state.photoDominantColor;
+          buildCharacter();
+          syncAllControls();
+          showToast('Converted image to 3D talking model!');
+
+          if (autoSpeak) {
+            const greeting = speechTextarea.value.trim() || 'Hello! I just came to life in 3D! Let us talk and act together!';
+            speakText(greeting);
+          }
+        };
+        img.onerror = () => {
+          showToast('Could not load image (URL may block cross-origin access). Try downloading & uploading it.');
+        };
+        img.src = imgSrc;
+      }
+
+      // ==========================================
+      // 4. PROCEDURAL & PHOTO-3D CHARACTER BUILDER
       // ==========================================
       function clearGroup(grp) {
         while (grp.children.length > 0) {
@@ -518,9 +715,11 @@
 
         const isChibi = state.archetype === 'chibi';
         const isRobot = state.archetype === 'robot';
+        const isPhoto3D = state.archetype === 'photo3d';
 
+        const effectiveSkin = isPhoto3D ? state.photoSkinColor : state.skinColor;
         const skinMat = new THREE.MeshStandardMaterial({
-          color: state.skinColor,
+          color: effectiveSkin,
           roughness: isRobot ? 0.28 : 0.65,
           metalness: isRobot ? 0.65 : 0.05
         });
@@ -539,28 +738,33 @@
         characterRoot.add(bodyGroup);
         rig.bodyGroup = bodyGroup;
 
-        // Proportions
-        const headScale = isChibi ? 1.25 : 1.0;
-        const torsoH = isChibi ? 0.72 : 0.98;
-        const torsoY = isChibi ? 0.92 : 1.05;
-        const headY = isChibi ? 1.72 : 1.98;
+        const upperBody = new THREE.Group();
+        bodyGroup.add(upperBody);
+        rig.upperBody = upperBody;
 
-        // Legs & Shoes
+        const headScale = isChibi ? 1.25 : (isPhoto3D ? 1.15 : 1.0);
         const legLen = isChibi ? 0.48 : 0.68;
+        const shoeH = 0.14;
+        const torsoH = isChibi ? 0.72 : 0.98;
+        const torsoY = shoeH + legLen + torsoH / 2 - 0.04;
+        const headY = torsoY + torsoH / 2 + (isChibi ? 0.38 : 0.48);
+
+        // Legs & Shoes planted firmly on y = 0
         const legGeo = isRobot
           ? new THREE.BoxGeometry(0.22, legLen, 0.22)
           : new THREE.CylinderGeometry(0.11, 0.095, legLen, 16);
-        const shoeGeo = new THREE.BoxGeometry(0.22, 0.14, 0.32);
+        const shoeGeo = new THREE.BoxGeometry(0.22, shoeH, 0.34);
 
         [-0.18, 0.18].forEach(x => {
           const leg = new THREE.Mesh(legGeo, darkMat);
-          leg.position.set(x, legLen / 2 + 0.08, 0);
+          leg.position.set(x, shoeH + legLen / 2 - 0.02, 0);
           leg.castShadow = true;
           bodyGroup.add(leg);
 
           const shoe = new THREE.Mesh(shoeGeo, outfitMat);
-          shoe.position.set(x, 0.07, 0.05);
+          shoe.position.set(x, shoeH / 2, 0.05);
           shoe.castShadow = true;
+          shoe.receiveShadow = true;
           bodyGroup.add(shoe);
         });
 
@@ -572,9 +776,9 @@
         torso.position.y = torsoY;
         torso.castShadow = true;
         torso.receiveShadow = true;
-        bodyGroup.add(torso);
+        upperBody.add(torso);
+        rig.torsoMesh = torso;
 
-        // Collar / Chest Detail
         if (isRobot) {
           const core = new THREE.Mesh(
             new THREE.CylinderGeometry(0.13, 0.13, 0.06, 20),
@@ -582,20 +786,20 @@
           );
           core.rotation.x = Math.PI / 2;
           core.position.set(0, torsoY + 0.1, 0.22);
-          bodyGroup.add(core);
+          upperBody.add(core);
         } else {
           const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 12, 24), skinMat);
           collar.rotation.x = Math.PI / 2;
           collar.position.set(0, torsoY + torsoH / 2 - 0.02, 0);
-          bodyGroup.add(collar);
+          upperBody.add(collar);
         }
 
         // Neck
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 16), skinMat);
         neck.position.y = torsoY + torsoH / 2 + 0.06;
-        bodyGroup.add(neck);
+        upperBody.add(neck);
 
-        // Arms (pivoted at shoulder)
+        // Arms
         function createArm(side) {
           const armPivot = new THREE.Group();
           armPivot.position.set(side * (isRobot ? 0.48 : 0.41), torsoY + torsoH / 2 - 0.1, 0);
@@ -618,7 +822,7 @@
           armPivot.add(hand);
 
           armPivot.rotation.z = side * -0.14;
-          bodyGroup.add(armPivot);
+          upperBody.add(armPivot);
           return armPivot;
         }
         rig.leftArm = createArm(-1);
@@ -628,10 +832,68 @@
         const headGroup = new THREE.Group();
         headGroup.position.set(0, headY, 0);
         headGroup.scale.setScalar(headScale);
-        bodyGroup.add(headGroup);
+        upperBody.add(headGroup);
         rig.headGroup = headGroup;
 
-        // Head Shape
+        if (isPhoto3D && state.photoTextureUrl) {
+          // 3D Sculpted Photo Head: Sphere back + Depth-extruded front face shield + articulated talking mouth
+          const texLoader = new THREE.TextureLoader();
+          const photoTex = texLoader.load(state.photoTextureUrl);
+          photoTex.encoding = THREE.sRGBEncoding;
+
+          const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), skinMat);
+          headSphere.scale.set(1.0, 1.08, 0.92);
+          headSphere.castShadow = true;
+          headGroup.add(headSphere);
+
+          // Curved 3D front face relief mesh with the uploaded image
+          const faceGeo = new THREE.SphereGeometry(0.465, 32, 32, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.16, Math.PI * 0.68);
+          // Rotate so UV faces +Z
+          faceGeo.rotateY(Math.PI * 0.5);
+          const faceMat = new THREE.MeshStandardMaterial({
+            map: photoTex,
+            roughness: 0.45,
+            metalness: 0.05
+          });
+          const faceMesh = new THREE.Mesh(faceGeo, faceMat);
+          faceMesh.scale.set(1.0, 1.08, 0.96);
+          faceMesh.castShadow = true;
+          headGroup.add(faceMesh);
+
+          // Articulated talking mouth on the lower face
+          const mouthGroup = new THREE.Group();
+          mouthGroup.position.set(0, -0.17, 0.435);
+          headGroup.add(mouthGroup);
+          rig.mouthGroup = mouthGroup;
+
+          const mouthCavity = new THREE.Mesh(
+            new THREE.SphereGeometry(0.068, 16, 16),
+            new THREE.MeshBasicMaterial({ color: 0x2b0810 })
+          );
+          mouthCavity.scale.set(1.4, 0.12, 0.4);
+          mouthGroup.add(mouthCavity);
+          rig.mouthCavity = mouthCavity;
+
+          const lipMat = new THREE.MeshStandardMaterial({ color: 0xbe4b54, roughness: 0.45 });
+          const upperLip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.018, 0.03), lipMat);
+          upperLip.position.set(0, 0.012, 0.02);
+          mouthGroup.add(upperLip);
+          rig.upperLip = upperLip;
+
+          const lowerLip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.018, 0.03), lipMat);
+          lowerLip.position.set(0, -0.012, 0.02);
+          mouthGroup.add(lowerLip);
+          rig.lowerLip = lowerLip;
+
+          rig.leftEyelid = null;
+          rig.rightEyelid = null;
+          rig.leftBrow = null;
+          rig.rightBrow = null;
+          rig.antennaTip = null;
+          return;
+        }
+
+        // Standard 3D Head (Stylized / Chibi / Robot)
         const headGeo = isRobot
           ? new THREE.BoxGeometry(0.78, 0.72, 0.72)
           : new THREE.SphereGeometry(0.45, 32, 32);
@@ -641,7 +903,6 @@
         headMesh.receiveShadow = true;
         headGroup.add(headMesh);
 
-        // Ears
         [-1, 1].forEach(side => {
           const ear = new THREE.Mesh(
             isRobot ? new THREE.BoxGeometry(0.09, 0.2, 0.14) : new THREE.SphereGeometry(0.09, 16, 16),
@@ -651,7 +912,6 @@
           headGroup.add(ear);
         });
 
-        // Robot Antenna
         rig.antennaTip = null;
         if (isRobot) {
           const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.25, 12), darkMat);
@@ -666,7 +926,6 @@
           rig.antennaTip = tip;
         }
 
-        // Eyes
         const eyeZ = isRobot ? 0.365 : 0.39;
         const eyeY = 0.06;
         const eyeX = 0.16;
@@ -699,15 +958,13 @@
             pupil.scale.set(1, 1, 0.4);
             eyeGrp.add(pupil);
 
-            // Catchlight
             const glint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), eyeWhiteMat);
             glint.position.set(0.018, 0.02, 0.052);
             eyeGrp.add(glint);
 
-            // Eyelid for blinking
             const eyelid = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2), skinMat);
             eyelid.scale.set(1.05, 1.12, 0.65);
-            eyelid.rotation.x = -Math.PI * 0.45; // open by default
+            eyelid.rotation.x = -Math.PI * 0.45;
             eyeGrp.add(eyelid);
 
             headGroup.add(eyeGrp);
@@ -717,7 +974,6 @@
         rig.leftEyelid = createEye(-1);
         rig.rightEyelid = createEye(1);
 
-        // Eyebrows
         const browGeo = new THREE.BoxGeometry(0.14, 0.032, 0.04);
         const browY = isRobot ? 0.19 : 0.21;
         const browZ = isRobot ? 0.37 : 0.4;
@@ -730,7 +986,6 @@
         rig.rightBrow.position.set(eyeX, browY, browZ);
         headGroup.add(rig.rightBrow);
 
-        // Nose (non-robot)
         if (!isRobot) {
           const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 14), skinMat);
           nose.position.set(0, -0.02, 0.44);
@@ -738,7 +993,6 @@
           headGroup.add(nose);
         }
 
-        // Articulated Mouth Group
         const mouthGroup = new THREE.Group();
         mouthGroup.position.set(0, -0.17, isRobot ? 0.365 : 0.39);
         headGroup.add(mouthGroup);
@@ -767,7 +1021,7 @@
         mouthGroup.add(lowerLip);
         rig.lowerLip = lowerLip;
 
-        applyMoodToFace();
+        applyMoodToFace(state.mood);
 
         // Hair Styles
         if (state.hairStyle !== 'none') {
@@ -898,26 +1152,32 @@
         }
       }
 
-      function applyMoodToFace() {
-        if (!rig.leftBrow || !rig.rightBrow || !rig.upperLip) return;
+      function applyMoodToFace(moodOverride) {
+        if (!rig.leftBrow || !rig.rightBrow) return;
+        const m = moodOverride || state.mood;
         const isRobot = state.archetype === 'robot';
         const baseY = isRobot ? 0.19 : 0.21;
 
-        if (state.mood === 'happy') {
-          rig.leftBrow.position.y = baseY + 0.02;
-          rig.rightBrow.position.y = baseY + 0.02;
-          rig.leftBrow.rotation.z = 0.1;
-          rig.rightBrow.rotation.z = -0.1;
-        } else if (state.mood === 'surprised') {
+        if (m === 'happy' || m === 'excited') {
+          rig.leftBrow.position.y = baseY + 0.025;
+          rig.rightBrow.position.y = baseY + 0.025;
+          rig.leftBrow.rotation.z = 0.12;
+          rig.rightBrow.rotation.z = -0.12;
+        } else if (m === 'surprised' || m === 'curious') {
           rig.leftBrow.position.y = baseY + 0.06;
-          rig.rightBrow.position.y = baseY + 0.06;
-          rig.leftBrow.rotation.z = 0.18;
-          rig.rightBrow.rotation.z = -0.18;
-        } else if (state.mood === 'serious') {
+          rig.rightBrow.position.y = baseY + 0.04;
+          rig.leftBrow.rotation.z = 0.2;
+          rig.rightBrow.rotation.z = -0.12;
+        } else if (m === 'serious' || m === 'intense') {
           rig.leftBrow.position.y = baseY - 0.02;
           rig.rightBrow.position.y = baseY - 0.02;
-          rig.leftBrow.rotation.z = -0.22;
-          rig.rightBrow.rotation.z = 0.22;
+          rig.leftBrow.rotation.z = -0.24;
+          rig.rightBrow.rotation.z = 0.24;
+        } else if (m === 'empathetic') {
+          rig.leftBrow.position.y = baseY + 0.01;
+          rig.rightBrow.position.y = baseY + 0.01;
+          rig.leftBrow.rotation.z = 0.18;
+          rig.rightBrow.rotation.z = -0.18;
         } else {
           rig.leftBrow.position.y = baseY;
           rig.rightBrow.position.y = baseY;
@@ -927,43 +1187,73 @@
       }
 
       // ==========================================
-      // 4. BACKGROUNDS & STAGE LIGHTING
+      // 5. EMOTION SENTIMENT & HUMAN ACTING ENGINE
+      // ==========================================
+      function detectTextEmotion(text) {
+        const lower = (text || '').toLowerCase();
+        if (/(\?|why|how|what|when|where|who|should|هل|كيف|لماذا|متى|أين)/.test(lower)) {
+          return { id: 'curious', label: 'Curious & Questioning', faceMood: 'curious' };
+        }
+        if (/(!|wow|whoa|amazing|awesome|great|excited|love|happy|welcome|مرحبا|أهلا|سعيد|رائع|مذهل)/.test(lower)) {
+          return { id: 'excited', label: 'Enthusiastic & Warm', faceMood: 'excited' };
+        }
+        if (/(sorry|sad|miss|unfortunately|tough|hard|hurt|آسف|حزين|للأسف)/.test(lower)) {
+          return { id: 'empathetic', label: 'Empathetic & Gentle', faceMood: 'empathetic' };
+        }
+        if (/(breaking|warning|stop|urgent|never|must|important|تحذير|توقف|عاجل|مهم)/.test(lower)) {
+          return { id: 'intense', label: 'Focused & Assertive', faceMood: 'intense' };
+        }
+        return { id: 'expressive', label: 'Natural Conversational', faceMood: 'happy' };
+      }
+
+      // ==========================================
+      // 6. BACKGROUNDS, GROUNDING & LIGHTING
       // ==========================================
       let bgStars = null;
+
+      function addGroundedFloor(solidFloorColor) {
+        if (state.stance !== 'grounded') return;
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(18, 18),
+          new THREE.ShadowMaterial({ opacity: 0.42 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = 0.002;
+        shadowPlane.receiveShadow = true;
+        envGroup.add(shadowPlane);
+
+        if (solidFloorColor !== null) {
+          const floorDisk = new THREE.Mesh(
+            new THREE.CylinderGeometry(4.2, 4.4, 0.08, 48),
+            new THREE.MeshStandardMaterial({ color: solidFloorColor, roughness: 0.65, metalness: 0.15 })
+          );
+          floorDisk.position.y = -0.04;
+          floorDisk.receiveShadow = true;
+          envGroup.add(floorDisk);
+        }
+      }
 
       function applyBackground() {
         clearGroup(envGroup);
         bgStars = null;
         scene.fog = null;
 
-        // Reset CSS background on container
         container.style.background = '';
         container.style.backgroundImage = '';
-
-        // Pedestal / Floor
-        const pedestalMat = new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          roughness: 0.55,
-          metalness: 0.2
-        });
+        bgHtmlIframe.classList.add('hidden');
+        bgHtmlIframe.srcdoc = '';
+        bgVideoEl.classList.add('hidden');
+        try { bgVideoEl.pause(); } catch (e) {}
 
         if (state.background === 'studio-dark') {
           container.style.background = 'radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 80%)';
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.45, 0.12, 48), pedestalMat);
-          pad.position.y = -0.06;
-          pad.receiveShadow = true;
-          envGroup.add(pad);
+          addGroundedFloor(0x162033);
         } else if (state.background === 'cyber-grid') {
           container.style.background = 'linear-gradient(180deg, #090518 0%, #1e1b4b 60%, #311042 100%)';
           const grid = new THREE.GridHelper(24, 32, 0xec4899, 0x6366f1);
           grid.position.y = 0;
           envGroup.add(grid);
-          const pad = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.1, 1.2, 0.08, 32),
-            new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x4f46e5, emissiveIntensity: 0.25 })
-          );
-          pad.position.y = -0.04;
-          envGroup.add(pad);
+          addGroundedFloor(0x0f172a);
         } else if (state.background === 'space') {
           container.style.background = 'radial-gradient(circle at 50% 40%, #0f172a 0%, #020617 90%)';
           const starGeo = new THREE.BufferGeometry();
@@ -978,10 +1268,7 @@
           const starMat = new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.08 });
           bgStars = new THREE.Points(starGeo, starMat);
           envGroup.add(bgStars);
-
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.85, 0.15, 32), pedestalMat);
-          pad.position.y = -0.08;
-          envGroup.add(pad);
+          addGroundedFloor(0x1e293b);
         } else if (state.background === 'park') {
           container.style.background = 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #bbf7d0 100%)';
           const ground = new THREE.Mesh(
@@ -992,7 +1279,6 @@
           ground.receiveShadow = true;
           envGroup.add(ground);
 
-          // Low-poly trees
           [[-2.8, -2.5], [3.0, -3.2], [-3.8, -4.5], [2.4, -5.0]].forEach(([tx, tz]) => {
             const trunk = new THREE.Mesh(
               new THREE.CylinderGeometry(0.12, 0.16, 0.9, 10),
@@ -1010,40 +1296,47 @@
             foliage.castShadow = true;
             envGroup.add(foliage);
           });
+          addGroundedFloor(null);
         } else if (state.background === 'grad-sunset') {
           container.style.background = 'linear-gradient(135deg, #f97316 0%, #db2777 100%)';
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.08, 40), pedestalMat);
-          pad.position.y = -0.04;
-          pad.receiveShadow = true;
-          envGroup.add(pad);
+          addGroundedFloor(null);
         } else if (state.background === 'grad-ocean') {
           container.style.background = 'linear-gradient(135deg, #0ea5e9 0%, #1e3a8a 100%)';
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.08, 40), pedestalMat);
-          pad.position.y = -0.04;
-          pad.receiveShadow = true;
-          envGroup.add(pad);
+          addGroundedFloor(null);
         } else if (state.background === 'grad-mint') {
           container.style.background = 'linear-gradient(135deg, #10b981 0%, #0f766e 100%)';
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.08, 40), pedestalMat);
-          pad.position.y = -0.04;
-          pad.receiveShadow = true;
-          envGroup.add(pad);
+          addGroundedFloor(null);
         } else if (state.background === 'grad-lavender') {
           container.style.background = 'linear-gradient(135deg, #a855f7 0%, #4338ca 100%)';
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.08, 40), pedestalMat);
-          pad.position.y = -0.04;
-          pad.receiveShadow = true;
-          envGroup.add(pad);
+          addGroundedFloor(null);
         } else if (state.background === 'custom-color') {
           container.style.background = state.customBgColor;
-          const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.08, 40), pedestalMat);
-          pad.position.y = -0.04;
-          pad.receiveShadow = true;
-          envGroup.add(pad);
+          addGroundedFloor(null);
         } else if (state.background === 'custom-image' && state.customBgTexture) {
-          container.style.backgroundImage = `url("${state.customBgTexture}")`;
-          container.style.backgroundSize = 'cover';
-          container.style.backgroundPosition = 'center';
+          if (state.use360Dome) {
+            const texLoader = new THREE.TextureLoader();
+            const tex = texLoader.load(state.customBgTexture);
+            tex.encoding = THREE.sRGBEncoding;
+            const dome = new THREE.Mesh(
+              new THREE.SphereGeometry(45, 36, 24),
+              new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })
+            );
+            envGroup.add(dome);
+          } else {
+            container.style.backgroundImage = `url("${state.customBgTexture}")`;
+            container.style.backgroundSize = 'cover';
+            container.style.backgroundPosition = 'center';
+          }
+          addGroundedFloor(null);
+        } else if (state.background === 'custom-html' && state.customHtmlContent) {
+          bgHtmlIframe.srcdoc = state.customHtmlContent;
+          bgHtmlIframe.classList.remove('hidden');
+          addGroundedFloor(null);
+        } else if (state.background === 'custom-video' && state.customVideoUrl) {
+          bgVideoEl.src = state.customVideoUrl;
+          bgVideoEl.classList.remove('hidden');
+          bgVideoEl.play().catch(() => {});
+          addGroundedFloor(null);
         }
       }
 
@@ -1083,7 +1376,7 @@
       }
 
       // ==========================================
-      // 5. CAMERA ORBIT & ANIMATION LOOP
+      // 7. CAMERA ORBIT & HUMAN ACTING ANIMATION LOOP
       // ==========================================
       let isDragging = false;
       let prevPointer = { x: 0, y: 0 };
@@ -1099,7 +1392,7 @@
         const dy = e.clientY - prevPointer.y;
         prevPointer = { x: e.clientX, y: e.clientY };
         camTarget.theta -= dx * 0.008;
-        camTarget.phi = Math.max(0.6, Math.min(2.05, camTarget.phi - dy * 0.006));
+        camTarget.phi = Math.max(0.6, Math.min(2.0, camTarget.phi - dy * 0.006));
       });
       window.addEventListener('pointerup', () => { isDragging = false; });
 
@@ -1111,23 +1404,22 @@
       function setCameraPreset(preset) {
         if (preset === 'front') {
           camTarget.theta = 0;
-          camTarget.phi = 1.45;
-          camTarget.radius = 4.6;
-          camTarget.yOffset = 1.18;
+          camTarget.phi = 1.48;
+          camTarget.radius = 4.4;
+          camTarget.yOffset = 1.05;
         } else if (preset === 'angle' || preset === 'reset') {
-          camTarget.theta = 0.32;
-          camTarget.phi = 1.42;
-          camTarget.radius = 4.8;
-          camTarget.yOffset = 1.15;
+          camTarget.theta = 0.28;
+          camTarget.phi = 1.48;
+          camTarget.radius = 4.55;
+          camTarget.yOffset = 1.02;
         } else if (preset === 'face') {
           camTarget.theta = 0.12;
           camTarget.phi = 1.48;
           camTarget.radius = 2.45;
-          camTarget.yOffset = state.archetype === 'chibi' ? 1.72 : 1.92;
+          camTarget.yOffset = state.archetype === 'chibi' ? 1.68 : 1.88;
         }
       }
 
-      // Resize observer
       function handleResize() {
         const w = container.clientWidth;
         const h = Math.max(container.clientHeight, 1);
@@ -1141,12 +1433,73 @@
       let nextBlinkTime = 2.5;
       let blinkProgress = 0;
 
+      let recCanvas = null;
+      let recCtx = null;
+
+      function drawCompositeFrame() {
+        if (!recCanvas || !recCtx) return;
+        const w = renderer.domElement.width;
+        const h = renderer.domElement.height;
+        if (recCanvas.width !== w || recCanvas.height !== h) {
+          recCanvas.width = w;
+          recCanvas.height = h;
+        }
+
+        if (state.background === 'custom-image' && state.customBgImgEl && !state.use360Dome) {
+          recCtx.drawImage(state.customBgImgEl, 0, 0, w, h);
+        } else if (state.background === 'custom-video' && bgVideoEl && !bgVideoEl.paused) {
+          recCtx.drawImage(bgVideoEl, 0, 0, w, h);
+        } else {
+          const grad = recCtx.createLinearGradient(0, 0, w, h);
+          if (state.background === 'grad-sunset') {
+            grad.addColorStop(0, '#f97316'); grad.addColorStop(1, '#db2777');
+          } else if (state.background === 'grad-ocean') {
+            grad.addColorStop(0, '#0ea5e9'); grad.addColorStop(1, '#1e3a8a');
+          } else if (state.background === 'grad-mint') {
+            grad.addColorStop(0, '#10b981'); grad.addColorStop(1, '#0f766e');
+          } else if (state.background === 'grad-lavender') {
+            grad.addColorStop(0, '#a855f7'); grad.addColorStop(1, '#4338ca');
+          } else if (state.background === 'park') {
+            grad.addColorStop(0, '#38bdf8'); grad.addColorStop(1, '#bae6fd');
+          } else if (state.background === 'cyber-grid') {
+            grad.addColorStop(0, '#090518'); grad.addColorStop(1, '#311042');
+          } else if (state.background === 'custom-color') {
+            grad.addColorStop(0, state.customBgColor); grad.addColorStop(1, state.customBgColor);
+          } else {
+            grad.addColorStop(0, '#1e293b'); grad.addColorStop(1, '#090d16');
+          }
+          recCtx.fillStyle = grad;
+          recCtx.fillRect(0, 0, w, h);
+        }
+
+        recCtx.drawImage(renderer.domElement, 0, 0, w, h);
+
+        if (state.isSpeaking && state.showSubtitles && state.currentSubtitle) {
+          const fontSize = Math.max(18, Math.round(w * 0.024));
+          recCtx.font = `600 ${fontSize}px Inter, sans-serif`;
+          recCtx.textAlign = 'center';
+          const text = state.currentSubtitle;
+          const padX = 24;
+          const maxW = w * 0.84;
+          const metrics = recCtx.measureText(text);
+          const boxW = Math.min(maxW, metrics.width + padX * 2);
+          const boxH = fontSize * 1.9;
+          const bx = (w - boxW) / 2;
+          const by = h - boxH - 28;
+          recCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+          recCtx.beginPath();
+          recCtx.roundRect(bx, by, boxW, boxH, 12);
+          recCtx.fill();
+          recCtx.fillStyle = '#ffffff';
+          recCtx.fillText(text, w / 2, by + fontSize * 1.25, maxW - 16);
+        }
+      }
+
       function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.elapsedTime;
 
-        // Smooth camera damping
         camCurrent.theta += (camTarget.theta - camCurrent.theta) * 0.1;
         camCurrent.phi += (camTarget.phi - camCurrent.phi) * 0.1;
         camCurrent.radius += (camTarget.radius - camCurrent.radius) * 0.1;
@@ -1161,12 +1514,17 @@
           bgStars.rotation.y += dt * 0.025;
         }
 
-        if (rig.bodyGroup) {
-          // Idle breathing
-          rig.bodyGroup.position.y = Math.sin(t * 2.1) * 0.018;
+        if (rig.bodyGroup && rig.upperBody) {
+          if (state.stance === 'grounded') {
+            rig.bodyGroup.position.y = 0;
+            rig.upperBody.position.y = Math.sin(t * 2.0) * 0.009;
+          } else {
+            rig.bodyGroup.position.y = 0.22 + Math.sin(t * 2.1) * 0.08;
+            rig.upperBody.position.y = 0;
+          }
 
           // Blinking
-          if (state.archetype !== 'robot' && rig.leftEyelid && rig.rightEyelid) {
+          if (state.archetype !== 'robot' && state.archetype !== 'photo3d' && rig.leftEyelid && rig.rightEyelid) {
             if (t > nextBlinkTime) {
               blinkProgress += dt * 10;
               const lidAngle = blinkProgress < 1
@@ -1181,10 +1539,10 @@
             }
           }
 
-          // Speaking Lip-Sync & Expressive Gestures
+          // Human-like Acting & Lip-Sync
           if (state.isSpeaking) {
-            // Smoothly decay or pulse speech intensity
-            state.speechIntensity = Math.max(0.25, state.speechIntensity * 0.92);
+            state.speechIntensity = Math.max(0.28, state.speechIntensity * 0.92);
+            state.gesturePulse *= 0.9;
             const syllableWave = (Math.sin(t * 17) * 0.5 + 0.5) * 0.65 + (Math.sin(t * 29) * 0.5 + 0.5) * 0.35;
             const openAmt = syllableWave * state.speechIntensity;
 
@@ -1194,19 +1552,73 @@
               rig.lowerLip.position.y = -0.015 - openAmt * 0.055;
             }
 
+            const emo = state.actingEmotion;
+            // Subtle torso weight shift & lean
+            rig.upperBody.rotation.y = Math.sin(t * 1.6) * 0.06;
+            rig.upperBody.rotation.x = emo === 'intense' ? 0.08 : (emo === 'empathetic' ? 0.05 : Math.sin(t * 2.2) * 0.03);
+
             if (rig.headGroup) {
-              rig.headGroup.rotation.y = Math.sin(t * 3.2) * 0.12;
-              rig.headGroup.rotation.x = Math.sin(t * 5.1) * 0.06;
-              rig.headGroup.rotation.z = Math.sin(t * 2.4) * 0.04;
+              if (emo === 'curious') {
+                rig.headGroup.rotation.z = 0.14 + Math.sin(t * 2.0) * 0.04;
+                rig.headGroup.rotation.y = Math.sin(t * 2.8) * 0.14;
+                rig.headGroup.rotation.x = -0.04 + Math.sin(t * 4.0) * 0.04;
+              } else if (emo === 'excited') {
+                rig.headGroup.rotation.y = Math.sin(t * 4.2) * 0.16;
+                rig.headGroup.rotation.x = Math.sin(t * 6.5) * 0.09 + state.gesturePulse * 0.08;
+                rig.headGroup.rotation.z = Math.sin(t * 3.1) * 0.07;
+              } else if (emo === 'empathetic') {
+                rig.headGroup.rotation.z = -0.1 + Math.sin(t * 1.5) * 0.04;
+                rig.headGroup.rotation.x = 0.09 + Math.sin(t * 2.4) * 0.04;
+                rig.headGroup.rotation.y = Math.sin(t * 1.8) * 0.08;
+              } else if (emo === 'intense') {
+                rig.headGroup.rotation.x = 0.08 + Math.sin(t * 7.0) * 0.07;
+                rig.headGroup.rotation.y = Math.sin(t * 3.5) * 0.09;
+                rig.headGroup.rotation.z = Math.sin(t * 2.5) * 0.03;
+              } else {
+                rig.headGroup.rotation.y = Math.sin(t * 3.0) * 0.13;
+                rig.headGroup.rotation.x = Math.sin(t * 4.8) * 0.06 + state.gesturePulse * 0.06;
+                rig.headGroup.rotation.z = Math.sin(t * 2.2) * 0.05;
+              }
             }
+
             if (rig.leftArm && rig.rightArm) {
-              rig.leftArm.rotation.x = -0.35 + Math.sin(t * 4.5) * 0.28;
-              rig.rightArm.rotation.x = -0.45 + Math.cos(t * 4.2) * 0.32;
-              rig.leftArm.rotation.z = 0.18 + Math.sin(t * 2.8) * 0.08;
-              rig.rightArm.rotation.z = -0.18 - Math.cos(t * 2.8) * 0.08;
+              if (emo === 'curious') {
+                // One hand raised in questioning pose, other relaxed
+                rig.rightArm.rotation.x = -0.85 + Math.sin(t * 3.2) * 0.18;
+                rig.rightArm.rotation.z = -0.35;
+                rig.leftArm.rotation.x = -0.15 + Math.sin(t * 2.0) * 0.1;
+                rig.leftArm.rotation.z = 0.16;
+              } else if (emo === 'excited') {
+                // Wide expressive open-arm gestures
+                rig.leftArm.rotation.x = -0.65 + Math.sin(t * 5.2) * 0.38;
+                rig.rightArm.rotation.x = -0.75 + Math.cos(t * 4.8) * 0.42;
+                rig.leftArm.rotation.z = 0.35 + Math.sin(t * 3.5) * 0.15;
+                rig.rightArm.rotation.z = -0.35 - Math.cos(t * 3.5) * 0.15;
+              } else if (emo === 'empathetic') {
+                // Gentle inward hand near heart/chest
+                rig.leftArm.rotation.x = -0.42 + Math.sin(t * 2.2) * 0.12;
+                rig.rightArm.rotation.x = -0.55 + Math.cos(t * 2.1) * 0.12;
+                rig.leftArm.rotation.z = 0.06;
+                rig.rightArm.rotation.z = -0.06;
+              } else if (emo === 'intense') {
+                // Assertive chopping/pointing cadence
+                rig.rightArm.rotation.x = -0.75 + Math.sin(t * 6.5) * 0.32;
+                rig.leftArm.rotation.x = -0.35 + Math.cos(t * 4.0) * 0.18;
+                rig.leftArm.rotation.z = 0.18;
+                rig.rightArm.rotation.z = -0.15;
+              } else {
+                // Asymmetric natural conversational gestures
+                rig.leftArm.rotation.x = -0.32 + Math.sin(t * 3.8) * 0.25;
+                rig.rightArm.rotation.x = -0.52 + Math.cos(t * 4.4) * 0.32;
+                rig.leftArm.rotation.z = 0.18 + Math.sin(t * 2.4) * 0.08;
+                rig.rightArm.rotation.z = -0.22 - Math.cos(t * 2.6) * 0.1;
+              }
             }
           } else {
-            // Return smoothly to rest
+            // Smooth return to natural idle
+            rig.upperBody.rotation.y += (0 - rig.upperBody.rotation.y) * 0.08;
+            rig.upperBody.rotation.x += (0 - rig.upperBody.rotation.x) * 0.08;
+
             if (rig.mouthCavity && rig.upperLip && rig.lowerLip) {
               rig.mouthCavity.scale.y += (0.15 - rig.mouthCavity.scale.y) * 0.2;
               rig.upperLip.position.y += (0.015 - rig.upperLip.position.y) * 0.2;
@@ -1227,20 +1639,112 @@
         }
 
         renderer.render(scene, camera);
+        if (isRecording) drawCompositeFrame();
       }
 
       // ==========================================
-      // 6. TEXT-TO-SPEECH & LIP-SYNC ENGINE
+      // 8. VIDEO RECORDING & DOWNLOAD (.webm)
+      // ==========================================
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+      let recInterval = null;
+      let recSeconds = 0;
+
+      const btnRecordVideo = document.getElementById('btn-record-video');
+      const recordBtnLabel = document.getElementById('record-btn-label');
+      const recordingBadge = document.getElementById('recording-badge');
+      const recTimer = document.getElementById('rec-timer');
+
+      function startRecording() {
+        if (isRecording) return;
+        if (typeof MediaRecorder === 'undefined') {
+          showToast('Video recording is not supported in this browser.');
+          return;
+        }
+        recCanvas = document.createElement('canvas');
+        recCtx = recCanvas.getContext('2d');
+        drawCompositeFrame();
+
+        const stream = recCanvas.captureStream(30);
+        const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+        try {
+          mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        } catch (e) {
+          showToast('Could not start video recorder.');
+          return;
+        }
+
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: chosenMime || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `3d-character-${Date.now()}.webm`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+          showToast('Video downloaded!');
+        };
+
+        mediaRecorder.start(200);
+        isRecording = true;
+        recSeconds = 0;
+        recTimer.textContent = 'REC 00:00';
+        recordingBadge.classList.remove('hidden');
+        recordingBadge.classList.add('flex');
+        recordBtnLabel.textContent = 'Stop & Save';
+        btnRecordVideo.classList.add('animate-pulse');
+
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+          const s = String(recSeconds % 60).padStart(2, '0');
+          recTimer.textContent = `REC ${m}:${s}`;
+        }, 1000);
+      }
+
+      function stopRecording() {
+        if (!isRecording) return;
+        isRecording = false;
+        clearInterval(recInterval);
+        recordingBadge.classList.add('hidden');
+        recordingBadge.classList.remove('flex');
+        recordBtnLabel.textContent = 'Record Video';
+        btnRecordVideo.classList.remove('animate-pulse');
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      btnRecordVideo.addEventListener('click', () => {
+        if (isRecording) stopRecording();
+        else startRecording();
+      });
+
+      // ==========================================
+      // 9. TEXT-TO-SPEECH & ARABIC VOICES ENGINE
       // ==========================================
       const speechTextarea = document.getElementById('speech-textarea');
       const quickSpeakInput = document.getElementById('quick-speak-input');
       const voiceSelect = document.getElementById('voice-select');
+      const voiceLangFilter = document.getElementById('voice-lang-filter');
+      const arabicVoiceHint = document.getElementById('arabic-voice-hint');
       const pitchSlider = document.getElementById('pitch-slider');
       const rateSlider = document.getElementById('rate-slider');
       const pitchVal = document.getElementById('pitch-val');
       const rateVal = document.getElementById('rate-val');
       const subtitleOverlay = document.getElementById('subtitle-overlay');
       const speakingBadge = document.getElementById('speaking-badge');
+      const actingMoodLabel = document.getElementById('acting-mood-label');
+      const detectedEmotionPill = document.getElementById('detected-emotion-pill');
 
       const btnQuickSpeak = document.getElementById('btn-quick-speak');
       const btnQuickStop = document.getElementById('btn-quick-stop');
@@ -1250,18 +1754,42 @@
       let availableVoices = [];
       let fallbackTimer = null;
 
+      function isArabicText(str) {
+        return /[\u0600-\u06FF]/.test(str || '');
+      }
+
       function populateVoices() {
         if (!('speechSynthesis' in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
+        const filter = voiceLangFilter.value;
         const current = voiceSelect.value;
-        voiceSelect.innerHTML = '<option value="">Default System Voice</option>';
+
+        voiceSelect.innerHTML = '<option value="">Auto / Default Voice</option>';
+        let arabicCount = 0;
+
         availableVoices.forEach((v, idx) => {
+          const langLower = (v.lang || '').toLowerCase();
+          if (langLower.startsWith('ar')) arabicCount++;
+
+          if (filter === 'ar' && !langLower.startsWith('ar')) return;
+          if (filter === 'en' && !langLower.startsWith('en')) return;
+
           const opt = document.createElement('option');
           opt.value = String(idx);
-          opt.textContent = `${v.name} (${v.lang})`;
+          const tag = langLower.startsWith('ar') ? ' [العربية]' : '';
+          opt.textContent = `${v.name} (${v.lang})${tag}`;
           voiceSelect.appendChild(opt);
         });
-        if (current) voiceSelect.value = current;
+
+        if (filter === 'ar' && arabicCount === 0) {
+          arabicVoiceHint.classList.remove('hidden');
+        } else {
+          arabicVoiceHint.classList.add('hidden');
+        }
+
+        if (current && Array.from(voiceSelect.options).some(o => o.value === current)) {
+          voiceSelect.value = current;
+        }
       }
 
       if ('speechSynthesis' in window) {
@@ -1271,9 +1799,17 @@
         }
       }
 
-      function setSpeakingUI(active, text) {
+      voiceLangFilter.addEventListener('change', populateVoices);
+
+      function setSpeakingUI(active, text, emotionInfo) {
         state.isSpeaking = active;
+        state.currentSubtitle = active ? text : '';
         if (active) {
+          if (emotionInfo) {
+            state.actingEmotion = emotionInfo.id;
+            actingMoodLabel.textContent = `Acting: ${emotionInfo.label}`;
+            applyMoodToFace(emotionInfo.faceMood);
+          }
           speakingBadge.classList.remove('hidden');
           speakingBadge.classList.add('flex');
           btnQuickSpeak.classList.add('hidden');
@@ -1292,6 +1828,7 @@
           btnQuickStop.classList.remove('inline-flex');
           btnPanelSpeak.classList.remove('speaking-pulse');
           subtitleOverlay.classList.add('hidden');
+          applyMoodToFace(state.mood);
         }
       }
 
@@ -1306,21 +1843,24 @@
         setSpeakingUI(false, '');
       }
 
-      function speakText(rawText) {
+      function speakText(rawText, onDoneCallback) {
         const text = (rawText || '').trim();
         if (!text) {
           showToast('Please enter some text for your character to speak.');
           return;
         }
 
-        // Sync both inputs
         speechTextarea.value = text;
         quickSpeakInput.value = text;
-        updateCharCount();
+        updateCharCountAndEmotion();
 
+        const emotionInfo = detectTextEmotion(text);
         stopSpeaking();
-        setSpeakingUI(true, text);
+        setSpeakingUI(true, text, emotionInfo);
         state.speechIntensity = 0.9;
+        state.gesturePulse = 1.0;
+
+        const arabic = isArabicText(text);
 
         if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
           try {
@@ -1328,43 +1868,132 @@
             const vIdx = voiceSelect.value;
             if (vIdx !== '' && availableVoices[Number(vIdx)]) {
               utter.voice = availableVoices[Number(vIdx)];
+            } else if (arabic) {
+              const arVoice = availableVoices.find(v => (v.lang || '').toLowerCase().startsWith('ar'));
+              if (arVoice) utter.voice = arVoice;
+              utter.lang = 'ar-SA';
             }
+
             utter.pitch = parseFloat(pitchSlider.value) || 1.0;
             utter.rate = parseFloat(rateSlider.value) || 1.0;
 
             utter.onboundary = () => {
-              state.speechIntensity = 0.75 + Math.random() * 0.45;
+              state.speechIntensity = 0.78 + Math.random() * 0.45;
+              state.gesturePulse = 1.0;
             };
-            utter.onend = () => {
+            const finish = () => {
               setSpeakingUI(false, '');
+              if (typeof onDoneCallback === 'function') onDoneCallback();
             };
-            utter.onerror = () => {
-              setSpeakingUI(false, '');
-            };
+            utter.onend = finish;
+            utter.onerror = finish;
 
             window.speechSynthesis.speak(utter);
 
-            // Safety fallback timer in case browser suppresses speechSynthesis events
-            const estMs = Math.max(1800, (text.split(/\s+/).length / (2.4 * utter.rate)) * 1000 + 800);
+            const estMs = Math.max(1800, (text.split(/\s+/).length / (2.2 * utter.rate)) * 1000 + 900);
             fallbackTimer = setTimeout(() => {
               if (state.isSpeaking && !window.speechSynthesis.speaking) {
-                setSpeakingUI(false, '');
+                finish();
               }
             }, estMs);
             return;
-          } catch (e) {
-            // Fall through to visual lip-sync simulation
-          }
+          } catch (e) {}
         }
 
-        // Simulated lip-sync fallback if speechSynthesis is unavailable
         const words = text.split(/\s+/).length;
-        const duration = Math.max(1800, words * 380);
-        fallbackTimer = setTimeout(() => setSpeakingUI(false, ''), duration);
+        const duration = Math.max(1800, words * 400);
+        fallbackTimer = setTimeout(() => {
+          setSpeakingUI(false, '');
+          if (typeof onDoneCallback === 'function') onDoneCallback();
+        }, duration);
       }
 
       // ==========================================
-      // 7. UI BINDINGS & INTERACTIVITY
+      // 10. GOOGLE & OPEN-WEB CHARACTER SEARCH
+      // ==========================================
+      const charSearchResults = document.getElementById('char-search-results');
+
+      document.getElementById('btn-search-google').addEventListener('click', () => {
+        const q = (document.getElementById('google-char-query').value || '3d character').trim();
+        const url = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q + ' 3d character')}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showToast('Opened Google Images! Copy any image URL or download & upload it here.');
+      });
+
+      document.getElementById('btn-search-web').addEventListener('click', async () => {
+        const q = (document.getElementById('google-char-query').value || '3d character').trim();
+        charSearchResults.classList.remove('hidden');
+        charSearchResults.innerHTML = '<div class="col-span-4 text-[11px] text-slate-400 py-2 text-center">Searching characters...</div>';
+
+        try {
+          const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=8&prop=imageinfo&iiprop=url|mime&iiurlwidth=240&format=json&origin=*`;
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          const imgs = pages.filter(p => p.imageinfo && p.imageinfo[0] && /^image\/(png|jpeg|webp)/.test(p.imageinfo[0].mime || ''));
+
+          if (!imgs.length) {
+            charSearchResults.innerHTML = '<div class="col-span-4 text-[11px] text-slate-400 py-2 text-center">No direct thumbnails found. Click "Google" to browse &amp; paste URL.</div>';
+            return;
+          }
+
+          charSearchResults.innerHTML = '';
+          imgs.forEach(p => {
+            const info = p.imageinfo[0];
+            const thumb = info.thumburl || info.url;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'aspect-square rounded-lg overflow-hidden border border-slate-700 hover:border-indigo-400 bg-slate-900 transition cursor-pointer';
+            btn.innerHTML = `<img src="${thumb}" alt="Character" class="w-full h-full object-cover" />`;
+            btn.addEventListener('click', () => {
+              analyzeImageColorsAndConvert(thumb, true);
+            });
+            charSearchResults.appendChild(btn);
+          });
+        } catch (err) {
+          charSearchResults.innerHTML = '<div class="col-span-4 text-[11px] text-slate-400 py-2 text-center">Could not fetch thumbnails. Use the "Google" button or upload an image.</div>';
+        }
+      });
+
+      document.getElementById('char-image-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          analyzeImageColorsAndConvert(ev.target.result, true);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btn-load-char-url').addEventListener('click', () => {
+        const url = document.getElementById('char-image-url').value.trim();
+        if (!url) {
+          showToast('Paste an image URL first.');
+          return;
+        }
+        analyzeImageColorsAndConvert(url, true);
+      });
+
+      document.getElementById('btn-paste-hint').addEventListener('click', () => {
+        showToast('Copy any image and press Ctrl+V (or Cmd+V) to convert it to 3D!');
+      });
+
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf('image') !== -1) {
+            const blob = items[i].getAsFile();
+            const reader = new FileReader();
+            reader.onload = (ev) => analyzeImageColorsAndConvert(ev.target.result, true);
+            reader.readAsDataURL(blob);
+            break;
+          }
+        }
+      });
+
+      // ==========================================
+      // 11. UI BINDINGS & INTERACTIVITY
       // ==========================================
       function showToast(msg) {
         const toast = document.getElementById('toast');
@@ -1375,7 +2004,7 @@
         toast._t = setTimeout(() => {
           toast.classList.remove('opacity-100');
           toast.classList.add('opacity-0');
-        }, 2400);
+        }, 2800);
       }
 
       function renderSwatches(containerId, colors, activeColor, onSelect) {
@@ -1413,9 +2042,13 @@
           syncAllControls();
         });
 
+        document.querySelectorAll('.stance-btn').forEach(btn => {
+          const active = btn.dataset.stance === state.stance;
+          btn.className = `stance-btn py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
+        });
         document.querySelectorAll('.archetype-btn').forEach(btn => {
           const active = btn.dataset.archetype === state.archetype;
-          btn.className = `archetype-btn py-2.5 px-2 rounded-xl border text-xs font-medium flex flex-col items-center gap-1 transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
+          btn.className = `archetype-btn py-2 px-2 rounded-xl border text-xs font-medium flex flex-col items-center gap-1 transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
         });
         document.querySelectorAll('.hair-btn').forEach(btn => {
           const active = btn.dataset.hair === state.hairStyle;
@@ -1443,7 +2076,7 @@
         }
         sec.classList.remove('hidden');
         list.innerHTML = '';
-        state.savedPresets.forEach((p, idx) => {
+        state.savedPresets.forEach((p) => {
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 text-xs text-slate-200 transition cursor-pointer';
@@ -1487,9 +2120,20 @@
         });
       });
 
-      // Character controls
+      // Stance & Character controls
+      document.querySelectorAll('.stance-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.stance = btn.dataset.stance;
+          applyBackground();
+          syncAllControls();
+        });
+      });
       document.querySelectorAll('.archetype-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.dataset.archetype === 'photo3d' && !state.photoTextureUrl) {
+            showToast('Upload, paste, or search an image above to create a 3D Photo model!');
+            return;
+          }
           state.archetype = btn.dataset.archetype;
           buildCharacter();
           syncAllControls();
@@ -1505,7 +2149,7 @@
       document.querySelectorAll('.mood-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.mood = btn.dataset.mood;
-          applyMoodToFace();
+          applyMoodToFace(state.mood);
           syncAllControls();
         });
       });
@@ -1555,6 +2199,7 @@
         const num = state.savedPresets.length + 1;
         const preset = {
           name: `Avatar #${num}`,
+          stance: state.stance,
           archetype: state.archetype,
           skinColor: state.skinColor,
           hairStyle: state.hairStyle,
@@ -1598,11 +2243,54 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           state.customBgTexture = ev.target.result;
+          const img = new Image();
+          img.onload = () => { state.customBgImgEl = img; };
+          img.src = ev.target.result;
           state.background = 'custom-image';
           applyBackground();
-          showToast('Custom background applied!');
+          showToast('Image background applied!');
         };
         reader.readAsDataURL(file);
+      });
+
+      document.getElementById('toggle-360-dome').addEventListener('change', (e) => {
+        state.use360Dome = e.target.checked;
+        if (state.background === 'custom-image') applyBackground();
+      });
+
+      document.getElementById('bg-html-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.customHtmlContent = ev.target.result;
+          state.background = 'custom-html';
+          applyBackground();
+          showToast(`Loaded HTML background: ${file.name}`);
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-apply-html-code').addEventListener('click', () => {
+        const code = document.getElementById('bg-html-code').value.trim();
+        if (!code) {
+          showToast('Paste HTML code first.');
+          return;
+        }
+        state.customHtmlContent = code;
+        state.background = 'custom-html';
+        applyBackground();
+        showToast('Custom HTML background applied!');
+      });
+
+      document.getElementById('bg-video-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.customVideoUrl) URL.revokeObjectURL(state.customVideoUrl);
+        state.customVideoUrl = URL.createObjectURL(file);
+        state.background = 'custom-video';
+        applyBackground();
+        showToast(`Video background applied: ${file.name}`);
       });
 
       document.querySelectorAll('.light-btn').forEach(btn => {
@@ -1616,17 +2304,20 @@
         });
       });
 
-      // Speech controls
-      function updateCharCount() {
-        document.getElementById('char-count').textContent = `${speechTextarea.value.length} chars`;
+      // Speech & Emotion Sync
+      function updateCharCountAndEmotion() {
+        const val = speechTextarea.value;
+        document.getElementById('char-count').textContent = `${val.length} chars`;
+        const emo = detectTextEmotion(val);
+        detectedEmotionPill.textContent = `Auto-Feel: ${emo.label}`;
       }
       speechTextarea.addEventListener('input', () => {
         quickSpeakInput.value = speechTextarea.value;
-        updateCharCount();
+        updateCharCountAndEmotion();
       });
       quickSpeakInput.addEventListener('input', () => {
         speechTextarea.value = quickSpeakInput.value;
-        updateCharCount();
+        updateCharCountAndEmotion();
       });
       quickSpeakInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') speakText(quickSpeakInput.value);
@@ -1637,7 +2328,7 @@
           const txt = btn.dataset.text;
           speechTextarea.value = txt;
           quickSpeakInput.value = txt;
-          updateCharCount();
+          updateCharCountAndEmotion();
           speakText(txt);
         });
       });
@@ -1654,8 +2345,21 @@
       btnPanelSpeak.addEventListener('click', () => speakText(speechTextarea.value));
       btnPanelStop.addEventListener('click', stopSpeaking);
 
+      document.getElementById('btn-speak-record').addEventListener('click', () => {
+        const txt = (speechTextarea.value || '').trim();
+        if (!txt) {
+          showToast('Enter text first to speak and record.');
+          return;
+        }
+        if (isRecording) stopRecording();
+        startRecording();
+        speakText(txt, () => {
+          setTimeout(() => stopRecording(), 400);
+        });
+      });
+
       // ==========================================
-      // 8. INIT
+      // 12. INIT
       // ==========================================
       if (window.lucide) lucide.createIcons();
       buildCharacter();
@@ -1663,7 +2367,7 @@
       applyLighting();
       syncAllControls();
       renderSavedPresets();
-      updateCharCount();
+      updateCharCountAndEmotion();
       handleResize();
       animate();
     })();
