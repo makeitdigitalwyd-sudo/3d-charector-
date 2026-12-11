@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Character Studio — Create, Convert, Stage &amp; Act</title>
+  <title>2D &amp; 3D Character Studio — Create, Draw, Stage &amp; Act</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -63,28 +63,38 @@
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
   <!-- Top Header -->
-  <header class="h-14 shrink-0 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md px-4 flex items-center justify-between gap-2 z-20">
-    <div class="flex items-center gap-2.5 min-w-0">
+  <header class="h-14 shrink-0 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2 min-w-0">
       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
         <i data-lucide="box" class="w-4 h-4 text-white"></i>
       </div>
       <div class="truncate">
-        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">3D Character Studio</h1>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">2D &amp; 3D Character Studio</h1>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <!-- 2D / 3D Mode Switcher -->
+    <div class="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-xl p-0.5 shrink-0">
+      <button data-mode="3d" type="button" class="mode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer">3D</button>
+      <button data-mode="2d" type="button" class="mode-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">2D</button>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-arabian-host" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-xs font-semibold text-white shadow-sm transition cursor-pointer" title="Load Arabian Courtyard Host Preset">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span class="hidden md:inline">Arabian Host</span>
+      </button>
       <button id="btn-record-video" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-xs font-medium text-white shadow-sm transition cursor-pointer" title="Record & Download Video">
         <i data-lucide="video" class="w-3.5 h-3.5"></i>
         <span id="record-btn-label" class="hidden sm:inline">Record Video</span>
       </button>
-      <button id="btn-randomize" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer" title="Randomize Character">
+      <button id="btn-randomize" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer" title="Randomize Character">
         <i data-lucide="shuffle" class="w-3.5 h-3.5 text-indigo-400"></i>
-        <span class="hidden sm:inline">Randomize</span>
+        <span class="hidden xl:inline">Randomize</span>
       </button>
-      <button id="btn-save-preset" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition cursor-pointer" title="Save Character">
+      <button id="btn-save-preset" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white shadow-sm shadow-indigo-600/30 transition cursor-pointer" title="Save Character">
         <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Save</span>
+        <span class="hidden xl:inline">Save</span>
       </button>
     </div>
   </header>
@@ -92,11 +102,12 @@
   <!-- Main Workspace -->
   <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
 
-    <!-- Left/Center: 3D Stage Viewport -->
+    <!-- Left/Center: 2D & 3D Stage Viewport -->
     <section class="relative flex-1 min-h-[340px] sm:min-h-[420px] lg:min-h-0 flex flex-col overflow-hidden bg-slate-950">
       <div id="stage-container" class="relative w-full h-full flex-1 cursor-grab active:cursor-grabbing select-none overflow-hidden">
         <iframe id="bg-html-iframe" sandbox="allow-scripts" class="hidden absolute inset-0 w-full h-full border-0 pointer-events-none z-0"></iframe>
         <video id="bg-video-el" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none z-0"></video>
+        <canvas id="stage-2d-canvas" class="hidden absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
       </div>
 
       <!-- Top-left Stage Status / Acting / Recording Badges -->
@@ -120,11 +131,12 @@
         </div>
       </div>
 
-      <!-- Top-right Camera Presets -->
-      <div class="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/80 border border-slate-700/70 backdrop-blur-md p-1 rounded-xl shadow-lg z-20">
-        <button data-cam="front" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Front</button>
-        <button data-cam="angle" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-600/90 text-white transition cursor-pointer">3/4</button>
-        <button data-cam="face" type="button" class="cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Face</button>
+      <!-- Top-right Camera Presets (3D Mode) -->
+      <div id="cam-presets-bar" class="absolute top-3 right-3 flex items-center gap-1 bg-slate-900/80 border border-slate-700/70 backdrop-blur-md p-1 rounded-xl shadow-lg z-20">
+        <button data-cam="front" type="button" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Front</button>
+        <button data-cam="angle" type="button" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-indigo-600/90 text-white transition cursor-pointer">3/4</button>
+        <button data-cam="host" type="button" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Host</button>
+        <button data-cam="face" type="button" class="cam-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">Face</button>
         <button data-cam="reset" type="button" class="cam-btn p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer" title="Reset Camera">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
@@ -137,7 +149,7 @@
       <!-- Quick Bottom Speak Bar on Stage -->
       <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2 max-w-2xl mx-auto z-20">
         <div class="flex-1 flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md rounded-xl p-1.5 shadow-xl">
-          <input id="quick-speak-input" type="text" dir="auto" placeholder="Type English or Arabic text — character feels &amp; acts it out..." class="flex-1 bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none min-w-0" value="Hello! Welcome to my 3D studio. I can feel your words and act them out like a real person!" />
+          <input id="quick-speak-input" type="text" dir="auto" placeholder="Type English or Arabic text — character feels &amp; acts it out..." class="flex-1 bg-transparent px-2.5 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none min-w-0" value="Ahlan wa sahlan! Welcome to our beautiful courtyard. May peace and joy always find your heart!" />
           <button id="btn-quick-speak" type="button" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer">
             <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
             <span>Speak</span>
@@ -172,55 +184,152 @@
       <!-- Scrollable Tab Content -->
       <div class="flex-1 overflow-y-auto p-4 space-y-5">
 
-        <!-- TAB 1: CHARACTER CREATOR, IMAGE-TO-3D & GOOGLE SEARCH -->
+        <!-- TAB 1: CHARACTER CREATOR (2D + 3D) -->
         <div id="panel-character" class="tab-panel space-y-5">
 
-          <!-- Image-to-3D Converter & Google Character Search -->
-          <div class="p-3 rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-800/60 border border-indigo-500/30 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
-                <i data-lucide="wand-2" class="w-3.5 h-3.5 text-indigo-400"></i>
-                Image to 3D Talking Model
-              </span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">Auto-Act</span>
+          <!-- 2D vs 3D Mode Switch -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-800/80 border border-slate-700/70">
+            <button data-mode="3d" type="button" class="mode-btn py-2 px-3 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer">3D Character Creator</button>
+            <button data-mode="2d" type="button" class="mode-btn py-2 px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">2D Character &amp; Draw</button>
+          </div>
+
+          <!-- 2D DRAWING PAD (Visible in 2D Mode) -->
+          <div id="section-2d-creator" class="hidden space-y-4">
+            <div class="p-3 rounded-2xl bg-slate-800/60 border border-indigo-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
+                  <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-indigo-400"></i>
+                  2D Freehand Character Pad
+                </span>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-200 cursor-pointer">
+                  <input id="toggle-use-2d-drawing" type="checkbox" class="w-3.5 h-3.5 accent-indigo-500 rounded cursor-pointer" />
+                  <span>Use Drawing</span>
+                </label>
+              </div>
+              <canvas id="draw-2d-pad" width="340" height="210" class="w-full h-44 rounded-xl bg-slate-950/90 border border-slate-700 cursor-crosshair touch-none"></canvas>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <input id="draw-brush-color" type="color" value="#38bdf8" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" title="Brush Color" />
+                  <input id="draw-brush-size" type="range" min="2" max="24" value="6" class="w-20" title="Brush Size" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-draw-eraser" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-[11px] font-medium text-slate-200 transition cursor-pointer">Eraser</button>
+                  <button id="btn-draw-clear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-rose-600 text-[11px] font-medium text-slate-200 transition cursor-pointer">Clear</button>
+                  <button id="btn-use-drawing" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold text-white transition cursor-pointer">Animate</button>
+                </div>
+              </div>
             </div>
 
-            <!-- Upload Image or Paste -->
-            <div class="grid grid-cols-2 gap-2">
-              <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-sm transition cursor-pointer">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>Upload 3D Image</span>
-                <input id="char-image-upload" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button id="btn-paste-hint" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer" title="Press Ctrl+V anywhere to convert a copied image">
-                <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span>Paste (Ctrl+V)</span>
-              </button>
+            <div class="space-y-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">2D Face Shape</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-face2d="oval" type="button" class="face2d-btn py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white transition cursor-pointer">Oval</button>
+                <button data-face2d="round" type="button" class="face2d-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Round</button>
+                <button data-face2d="square" type="button" class="face2d-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Square</button>
+              </div>
             </div>
 
-            <!-- Google Search & Direct URL Import -->
-            <div class="space-y-2 pt-1 border-t border-slate-700/60">
-              <label class="text-[11px] font-medium text-slate-300">Search Google for a 3D Character</label>
-              <div class="flex gap-1.5">
-                <input id="google-char-query" type="text" placeholder="e.g. 3d robot, anime hero, cute astronaut" class="flex-1 rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 min-w-0" value="3d cartoon character" />
-                <button id="btn-search-google" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer" title="Search Google Images">
-                  Google
-                </button>
-                <button id="btn-search-web" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition shrink-0 cursor-pointer" title="Find Images Directly">
-                  Find
+            <div class="space-y-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">2D Outfit Style</label>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button data-outfit2d="tee" type="button" class="outfit2d-btn py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white transition cursor-pointer">Tee</button>
+                <button data-outfit2d="hoodie" type="button" class="outfit2d-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Hoodie</button>
+                <button data-outfit2d="suit" type="button" class="outfit2d-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Suit</button>
+                <button data-outfit2d="thobe" type="button" class="outfit2d-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Robe</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D-ONLY SECTIONS -->
+          <div id="section-3d-creator" class="space-y-5">
+            <!-- Image-to-3D Converter & Google Character Search -->
+            <div class="p-3 rounded-2xl bg-gradient-to-br from-indigo-950/60 to-slate-800/60 border border-indigo-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+                  Image to 3D Talking Model
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">Auto-Act</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-sm transition cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Upload 3D Image</span>
+                  <input id="char-image-upload" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btn-paste-hint" type="button" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer" title="Press Ctrl+V anywhere to convert a copied image">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span>Paste (Ctrl+V)</span>
                 </button>
               </div>
 
-              <!-- Direct Image URL Input -->
-              <div class="flex gap-1.5">
-                <input id="char-image-url" type="url" placeholder="Paste image URL from Google to convert to 3D..." class="flex-1 rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 min-w-0" />
-                <button id="btn-load-char-url" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer">
-                  Convert
+              <div class="space-y-2 pt-1 border-t border-slate-700/60">
+                <label class="text-[11px] font-medium text-slate-300">Search Google for a 3D Character</label>
+                <div class="flex gap-1.5">
+                  <input id="google-char-query" type="text" placeholder="e.g. 3d arab host, 3d cartoon character" class="flex-1 rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 min-w-0" value="3d cartoon character" />
+                  <button id="btn-search-google" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer">Google</button>
+                  <button id="btn-search-web" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition shrink-0 cursor-pointer">Find</button>
+                </div>
+
+                <div class="flex gap-1.5">
+                  <input id="char-image-url" type="url" placeholder="Paste image URL from Google to convert to 3D..." class="flex-1 rounded-lg bg-slate-900/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 min-w-0" />
+                  <button id="btn-load-char-url" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0 cursor-pointer">Convert</button>
+                </div>
+
+                <div id="char-search-results" class="hidden grid grid-cols-4 gap-1.5 pt-1 max-h-36 overflow-y-auto"></div>
+              </div>
+            </div>
+
+            <!-- 3D Body Proportions -->
+            <div class="space-y-2.5 p-3 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">3D Proportions</label>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-400">Head</span>
+                    <span id="prop-head-val" class="text-indigo-400 font-semibold">1.0x</span>
+                  </div>
+                  <input id="prop-head-slider" type="range" min="0.7" max="1.5" step="0.05" value="1.0" class="w-full" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-400">Width</span>
+                    <span id="prop-width-val" class="text-indigo-400 font-semibold">1.0x</span>
+                  </div>
+                  <input id="prop-width-slider" type="range" min="0.7" max="1.4" step="0.05" value="1.0" class="w-full" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-400">Height</span>
+                    <span id="prop-height-val" class="text-indigo-400 font-semibold">1.0x</span>
+                  </div>
+                  <input id="prop-height-slider" type="range" min="0.75" max="1.35" step="0.05" value="1.0" class="w-full" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3D Character Style -->
+            <div class="space-y-2">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">3D Character Style</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button data-archetype="humanoid" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white flex flex-col items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="smile" class="w-4 h-4 text-indigo-400"></i>
+                  <span>Stylized</span>
+                </button>
+                <button data-archetype="chibi" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                  <span>Cute Chibi</span>
+                </button>
+                <button data-archetype="robot" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="bot" class="w-4 h-4 text-cyan-400"></i>
+                  <span>Mecha Bot</span>
+                </button>
+                <button data-archetype="photo3d" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="scan-face" class="w-4 h-4 text-emerald-400"></i>
+                  <span>3D Photo</span>
                 </button>
               </div>
-
-              <!-- Search Results Grid -->
-              <div id="char-search-results" class="hidden grid grid-cols-4 gap-1.5 pt-1 max-h-36 overflow-y-auto"></div>
             </div>
           </div>
 
@@ -243,29 +352,6 @@
               <button data-stance="floating" type="button" class="stance-btn py-2 px-3 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer">
                 <i data-lucide="feather" class="w-3.5 h-3.5 text-sky-400"></i>
                 <span>Hover / Float</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Character Archetype -->
-          <div class="space-y-2">
-            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Character Style</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button data-archetype="humanoid" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white flex flex-col items-center gap-1 transition cursor-pointer">
-                <i data-lucide="smile" class="w-4 h-4 text-indigo-400"></i>
-                <span>Stylized</span>
-              </button>
-              <button data-archetype="chibi" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
-                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-                <span>Cute Chibi</span>
-              </button>
-              <button data-archetype="robot" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
-                <i data-lucide="bot" class="w-4 h-4 text-cyan-400"></i>
-                <span>Mecha Bot</span>
-              </button>
-              <button data-archetype="photo3d" type="button" class="archetype-btn py-2 px-2 rounded-xl border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 flex flex-col items-center gap-1 transition cursor-pointer">
-                <i data-lucide="scan-face" class="w-4 h-4 text-emerald-400"></i>
-                <span>3D Photo</span>
               </button>
             </div>
           </div>
@@ -296,6 +382,16 @@
             <div id="hair-swatches" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
+          <!-- Beard / Facial Hair -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Beard / Facial Hair</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button data-beard="none" type="button" class="beard-btn py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white transition cursor-pointer">None</button>
+              <button data-beard="full" type="button" class="beard-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Full Beard</button>
+              <button data-beard="goatee" type="button" class="beard-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Goatee</button>
+            </div>
+          </div>
+
           <!-- Expression & Eye Color -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
@@ -310,11 +406,15 @@
             </div>
           </div>
 
-          <!-- Outfit Color & Style -->
+          <!-- Outfit Style & Color -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Outfit</label>
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Outfit &amp; Color</label>
               <input id="outfit-custom-color" type="color" value="#4f46e5" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0 p-0" title="Custom Outfit Color" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-outfit3d="casual" type="button" class="outfit3d-btn py-1.5 px-2 rounded-lg border border-indigo-500 bg-indigo-500/15 text-xs font-medium text-white transition cursor-pointer">Casual / Shirt</button>
+              <button data-outfit3d="thobe" type="button" class="outfit3d-btn py-1.5 px-2 rounded-lg border border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer">Thobe / Robe</button>
             </div>
             <div id="outfit-swatches" class="flex flex-wrap gap-2"></div>
           </div>
@@ -334,6 +434,7 @@
               <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">Headwear</label>
               <select id="select-headwear" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
                 <option value="none">None</option>
+                <option value="ghutra">Ghutra &amp; Agal</option>
                 <option value="cap">Baseball Cap</option>
                 <option value="headphones">Headphones</option>
                 <option value="crown">Gold Crown</option>
@@ -349,6 +450,10 @@
           <div class="space-y-2">
             <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">3D Environments</label>
             <div class="grid grid-cols-2 gap-2">
+              <button data-bg="courtyard" type="button" class="bg-btn p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-left transition cursor-pointer col-span-2">
+                <div class="text-xs font-semibold text-amber-200">Arabian Courtyard (Fountain &amp; Arches)</div>
+                <div class="text-[11px] text-amber-200/70">Warm sandstone pillars, water fountain &amp; golden light</div>
+              </button>
               <button data-bg="studio-dark" type="button" class="bg-btn p-2.5 rounded-xl border border-indigo-500 bg-indigo-500/15 text-left transition cursor-pointer">
                 <div class="text-xs font-semibold text-white">Midnight Studio</div>
                 <div class="text-[11px] text-slate-400">Sleek dark pedestal</div>
@@ -367,6 +472,15 @@
               </button>
             </div>
           </div>
+
+          <!-- Atmospheric Golden Sparkles Toggle -->
+          <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 cursor-pointer">
+            <div>
+              <div class="text-xs font-medium text-amber-200">Floating Golden Sparkles</div>
+              <div class="text-[10px] text-amber-200/70">Warm drifting light particles in 3D space</div>
+            </div>
+            <input id="toggle-gold-particles" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+          </label>
 
           <!-- Custom 3D / HTML / Video / Image Background -->
           <div class="space-y-2.5">
@@ -441,26 +555,24 @@
               <label for="speech-textarea" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Script to Speak &amp; Act</label>
               <span id="detected-emotion-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">Auto-Feel: Expressive</span>
             </div>
-            <textarea id="speech-textarea" rows="4" dir="auto" class="w-full rounded-xl bg-slate-800/80 border border-slate-700 p-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 resize-none" placeholder="Enter English or Arabic text — character automatically feels the emotion and acts like a human...">Hello! Welcome to my 3D studio. I can feel your words and act them out like a real person!</textarea>
+            <textarea id="speech-textarea" rows="4" dir="auto" class="w-full rounded-xl bg-slate-800/80 border border-slate-700 p-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 resize-none" placeholder="Enter English or Arabic text — character automatically feels the emotion and acts like a human...">Ahlan wa sahlan! Welcome to our beautiful courtyard. May peace and joy always find your heart!</textarea>
             <div class="flex justify-end">
               <span id="char-count" class="text-[11px] text-slate-400">0 chars</span>
             </div>
           </div>
 
-          <!-- Quick Sample Scripts (Emotion + Arabic) -->
           <div class="space-y-1.5">
             <label class="text-[11px] font-medium text-slate-400">Emotion &amp; Language Lines</label>
             <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/40 text-[11px] text-amber-200 transition cursor-pointer" data-text="Ahlan wa sahlan! Welcome to our beautiful courtyard. May peace and joy always find your heart. I hope you feel right at home here.">Courtyard Welcome</button>
               <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Whoa! That is amazing! I am so excited to build this with you!">Excited</button>
               <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Wait, why did that happen? How should we solve this together?">Curious (?)</button>
               <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="I am really sorry to hear that. I understand how tough it feels.">Empathetic</button>
-              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="Space Explorer: Look at the stars above us!">Space Explorer</button>
-              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="مرحباً بكم! أنا سعيد جداً بالتحدث معكم اليوم في الاستوديو!">ترحيب سعيد</button>
-              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="كيف حالكم؟ هل أنتم مستعدون لتجربة الشخصيات ثلاثية الأبعاد؟">سؤال عربي</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="أهلاً وسهلاً بكم في بيتنا الجميل! أتمنى لكم السلام والسعادة دائماً.">ترحيب عربي</button>
+              <button type="button" class="sample-line px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition cursor-pointer" data-text="كيف حالكم؟ هل أنتم مستعدون لتجربة الشخصيات ثنائية وثلاثية الأبعاد؟">سؤال عربي</button>
             </div>
           </div>
 
-          <!-- Language Filter & Voice Selection -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <label for="voice-lang-filter" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Language &amp; Voice</label>
@@ -478,7 +590,6 @@
             </p>
           </div>
 
-          <!-- Pitch & Speed Sliders -->
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
@@ -496,13 +607,11 @@
             </div>
           </div>
 
-          <!-- Subtitles Toggle -->
           <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/60 cursor-pointer">
             <span class="text-xs font-medium text-slate-200">Show Live Subtitles on Stage</span>
             <input id="toggle-subtitles" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer" />
           </label>
 
-          <!-- Main Speak / Stop Action -->
           <div class="flex gap-2 pt-1">
             <button id="btn-panel-speak" type="button" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer">
               <i data-lucide="play" class="w-4 h-4"></i>
@@ -514,7 +623,6 @@
             </button>
           </div>
 
-          <!-- Speak & Download Video Button -->
           <button id="btn-speak-record" type="button" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition cursor-pointer">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Speak &amp; Download Video (.webm)</span>
@@ -535,11 +643,20 @@
       // ==========================================
       const SKIN_PALETTE = ['#fde2c8', '#f3c6a5', '#e0a378', '#b8764a', '#7c4b2b', '#4a2c1a', '#94a3b8', '#60a5fa', '#a78bfa'];
       const HAIR_PALETTE = ['#1e1b18', '#2d1b18', '#6b3e26', '#d97706', '#facc15', '#cbd5e1', '#ec4899', '#38bdf8', '#8b5cf6'];
-      const OUTFIT_PALETTE = ['#4f46e5', '#0ea5e9', '#10b981', '#f43f5e', '#f59e0b', '#8b5cf6', '#1e293b', '#e2e8f0'];
+      const OUTFIT_PALETTE = ['#f8fafc', '#4f46e5', '#0ea5e9', '#10b981', '#f43f5e', '#f59e0b', '#8b5cf6', '#1e293b'];
 
       const state = {
+        mode: '3d',            // '3d' | '2d'
         stance: 'grounded',    // grounded | floating
         archetype: 'humanoid', // humanoid | chibi | robot | photo3d
+        propHead: 1.0,
+        propWidth: 1.0,
+        propHeight: 1.0,
+        face2d: 'oval',        // oval | round | square
+        outfit2d: 'tee',       // tee | hoodie | suit | thobe
+        outfit3d: 'casual',    // casual | thobe
+        beard: 'none',         // none | full | goatee
+        use2dDrawing: false,
         photoTextureUrl: null,
         photoDominantColor: '#4f46e5',
         photoSkinColor: '#f3c6a5',
@@ -552,6 +669,7 @@
         eyewear: 'none',
         headwear: 'none',
         background: 'studio-dark',
+        goldParticles: false,
         customBgColor: '#0f172a',
         customBgTexture: null,
         customBgImgEl: null,
@@ -560,7 +678,8 @@
         customVideoUrl: null,
         lighting: 'studio',
         isSpeaking: false,
-        actingEmotion: 'expressive', // excited | curious | empathetic | intense | surprised | expressive
+        actingEmotion: 'expressive',
+        speechStartTime: 0,
         speechIntensity: 0,
         gesturePulse: 0,
         showSubtitles: true,
@@ -580,6 +699,11 @@
       const container = document.getElementById('stage-container');
       const bgHtmlIframe = document.getElementById('bg-html-iframe');
       const bgVideoEl = document.getElementById('bg-video-el');
+      const stage2dCanvas = document.getElementById('stage-2d-canvas');
+      const ctx2d = stage2dCanvas.getContext('2d');
+      const camPresetsBar = document.getElementById('cam-presets-bar');
+      const sceneBadge = document.getElementById('scene-badge');
+
       const scene = new THREE.Scene();
 
       const camera = new THREE.PerspectiveCamera(40, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 120);
@@ -617,6 +741,9 @@
       const envGroup = new THREE.Group();
       scene.add(envGroup);
 
+      const particlesGroup = new THREE.Group();
+      scene.add(particlesGroup);
+
       const characterRoot = new THREE.Group();
       scene.add(characterRoot);
 
@@ -639,13 +766,388 @@
       };
 
       // ==========================================
-      // 3. IMAGE-TO-3D MODEL CONVERTER
+      // 3. 2D FREEHAND DRAWING PAD
+      // ==========================================
+      const drawPad = document.getElementById('draw-2d-pad');
+      const drawCtx = drawPad.getContext('2d');
+      let isDrawingPad = false;
+      let isEraser = false;
+
+      drawPad.addEventListener('pointerdown', (e) => {
+        isDrawingPad = true;
+        const rect = drawPad.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * drawPad.width;
+        const y = ((e.clientY - rect.top) / rect.height) * drawPad.height;
+        drawCtx.beginPath();
+        drawCtx.moveTo(x, y);
+      });
+      drawPad.addEventListener('pointermove', (e) => {
+        if (!isDrawingPad) return;
+        const rect = drawPad.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * drawPad.width;
+        const y = ((e.clientY - rect.top) / rect.height) * drawPad.height;
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        drawCtx.lineWidth = Number(document.getElementById('draw-brush-size').value) || 6;
+        if (isEraser) {
+          drawCtx.globalCompositeOperation = 'destination-out';
+          drawCtx.strokeStyle = 'rgba(0,0,0,1)';
+        } else {
+          drawCtx.globalCompositeOperation = 'source-over';
+          drawCtx.strokeStyle = document.getElementById('draw-brush-color').value;
+        }
+        drawCtx.lineTo(x, y);
+        drawCtx.stroke();
+      });
+      window.addEventListener('pointerup', () => { isDrawingPad = false; });
+
+      document.getElementById('btn-draw-eraser').addEventListener('click', (e) => {
+        isEraser = !isEraser;
+        e.target.classList.toggle('bg-indigo-600', isEraser);
+        e.target.textContent = isEraser ? 'Brush' : 'Eraser';
+      });
+      document.getElementById('btn-draw-clear').addEventListener('click', () => {
+        drawCtx.clearRect(0, 0, drawPad.width, drawPad.height);
+      });
+      document.getElementById('toggle-use-2d-drawing').addEventListener('change', (e) => {
+        state.use2dDrawing = e.target.checked;
+      });
+      document.getElementById('btn-use-drawing').addEventListener('click', () => {
+        state.use2dDrawing = true;
+        document.getElementById('toggle-use-2d-drawing').checked = true;
+        setStudioMode('2d');
+        showToast('2D drawing is now live on stage!');
+      });
+
+      // ==========================================
+      // 4. 2D CHARACTER RENDERER
+      // ==========================================
+      function render2DStage(t, isBlinking) {
+        const w = stage2dCanvas.width;
+        const h = stage2dCanvas.height;
+        ctx2d.clearRect(0, 0, w, h);
+        if (state.mode !== '2d' || w === 0 || h === 0) return;
+
+        const scale = Math.min(w, h) / 480;
+        const cx = w / 2;
+        const groundY = h * 0.84;
+
+        if (state.stance === 'grounded') {
+          ctx2d.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          ctx2d.beginPath();
+          ctx2d.ellipse(cx, groundY + 6 * scale, 75 * scale, 14 * scale, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+
+        const floatOffset = state.stance === 'grounded' ? 0 : (-26 + Math.sin(t * 2.1) * 10) * scale;
+        const breathY = state.stance === 'grounded' ? Math.sin(t * 2.0) * 2.5 * scale : 0;
+        const emo = state.actingEmotion;
+
+        let bodyTilt = 0;
+        let headTilt = 0;
+        let mouthOpen = 0;
+        let leftArmAngle = 0.25;
+        let rightArmAngle = -0.25;
+
+        if (state.isSpeaking) {
+          const syllableWave = (Math.sin(t * 17) * 0.5 + 0.5) * 0.65 + (Math.sin(t * 29) * 0.5 + 0.5) * 0.35;
+          mouthOpen = syllableWave * state.speechIntensity * 18 * scale;
+          bodyTilt = Math.sin(t * 2.2) * 0.04;
+          if (emo === 'welcome_host') {
+            headTilt = Math.sin(t * 2.5) * 0.06;
+            rightArmAngle = -0.85 + Math.sin(t * 2.8) * 0.3;
+            leftArmAngle = 0.35 + Math.cos(t * 2.4) * 0.25;
+          } else if (emo === 'curious') {
+            headTilt = 0.14 + Math.sin(t * 2.2) * 0.04;
+            rightArmAngle = -1.1 + Math.sin(t * 3.5) * 0.2;
+            leftArmAngle = 0.2 + Math.sin(t * 2.0) * 0.1;
+          } else if (emo === 'excited') {
+            headTilt = Math.sin(t * 4.5) * 0.1;
+            leftArmAngle = 0.9 + Math.sin(t * 5.2) * 0.35;
+            rightArmAngle = -0.9 - Math.cos(t * 4.8) * 0.35;
+          } else if (emo === 'empathetic') {
+            headTilt = -0.09 + Math.sin(t * 1.6) * 0.03;
+            leftArmAngle = 0.45 + Math.sin(t * 2.2) * 0.12;
+            rightArmAngle = -0.45 - Math.cos(t * 2.2) * 0.12;
+          } else {
+            headTilt = Math.sin(t * 3.0) * 0.08;
+            leftArmAngle = 0.35 + Math.sin(t * 3.8) * 0.28;
+            rightArmAngle = -0.45 - Math.cos(t * 4.4) * 0.32;
+          }
+        } else {
+          headTilt = Math.sin(t * 0.9) * 0.03;
+        }
+
+        if (state.use2dDrawing) {
+          ctx2d.save();
+          ctx2d.translate(cx, groundY - 125 * scale + floatOffset + breathY);
+          ctx2d.rotate(bodyTilt + headTilt * 0.5);
+          const dw = 240 * scale;
+          const dh = 160 * scale;
+          ctx2d.drawImage(drawPad, -dw / 2, -dh / 2, dw, dh);
+          ctx2d.fillStyle = '#3b0a14';
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, dh * 0.18, 16 * scale, (3 + mouthOpen * 0.7) * scale, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+          return;
+        }
+
+        ctx2d.save();
+        ctx2d.translate(cx, groundY + floatOffset);
+        ctx2d.rotate(bodyTilt);
+
+        ctx2d.fillStyle = '#1e293b';
+        ctx2d.fillRect(-30 * scale, -85 * scale, 20 * scale, 75 * scale);
+        ctx2d.fillRect(10 * scale, -85 * scale, 20 * scale, 75 * scale);
+
+        ctx2d.fillStyle = state.outfitColor;
+        ctx2d.beginPath();
+        ctx2d.roundRect(-36 * scale, -14 * scale, 30 * scale, 14 * scale, 6 * scale);
+        ctx2d.roundRect(6 * scale, -14 * scale, 30 * scale, 14 * scale, 6 * scale);
+        ctx2d.fill();
+
+        function draw2DArm(x, y, angle) {
+          ctx2d.save();
+          ctx2d.translate(x, y + breathY);
+          ctx2d.rotate(angle);
+          ctx2d.fillStyle = state.outfitColor;
+          ctx2d.beginPath();
+          ctx2d.roundRect(-10 * scale, 0, 20 * scale, 78 * scale, 10 * scale);
+          ctx2d.fill();
+          ctx2d.fillStyle = state.skinColor;
+          ctx2d.beginPath();
+          ctx2d.arc(0, 82 * scale, 12 * scale, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        }
+        draw2DArm(-46 * scale, -175 * scale, leftArmAngle);
+        draw2DArm(46 * scale, -175 * scale, rightArmAngle);
+
+        ctx2d.save();
+        ctx2d.translate(0, breathY);
+        ctx2d.fillStyle = state.outfitColor;
+        if (state.outfit2d === 'thobe' || state.outfit3d === 'thobe') {
+          ctx2d.beginPath();
+          ctx2d.moveTo(-42 * scale, -185 * scale);
+          ctx2d.lineTo(42 * scale, -185 * scale);
+          ctx2d.lineTo(54 * scale, -22 * scale);
+          ctx2d.lineTo(-54 * scale, -22 * scale);
+          ctx2d.closePath();
+          ctx2d.fill();
+        } else {
+          ctx2d.beginPath();
+          ctx2d.roundRect(-45 * scale, -185 * scale, 90 * scale, 112 * scale, 18 * scale);
+          ctx2d.fill();
+        }
+        if (state.outfit2d === 'suit') {
+          ctx2d.fillStyle = '#f8fafc';
+          ctx2d.beginPath();
+          ctx2d.moveTo(-16 * scale, -185 * scale);
+          ctx2d.lineTo(16 * scale, -185 * scale);
+          ctx2d.lineTo(0, -135 * scale);
+          ctx2d.closePath();
+          ctx2d.fill();
+          ctx2d.fillStyle = '#e11d48';
+          ctx2d.fillRect(-3 * scale, -180 * scale, 6 * scale, 42 * scale);
+        } else if (state.outfit2d === 'hoodie') {
+          ctx2d.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx2d.lineWidth = 3 * scale;
+          ctx2d.beginPath();
+          ctx2d.moveTo(-12 * scale, -180 * scale);
+          ctx2d.lineTo(-12 * scale, -148 * scale);
+          ctx2d.moveTo(12 * scale, -180 * scale);
+          ctx2d.lineTo(12 * scale, -148 * scale);
+          ctx2d.stroke();
+        }
+
+        ctx2d.fillStyle = state.skinColor;
+        ctx2d.fillRect(-14 * scale, -205 * scale, 28 * scale, 26 * scale);
+
+        ctx2d.save();
+        ctx2d.translate(0, -252 * scale);
+        ctx2d.rotate(headTilt);
+
+        if (state.headwear === 'ghutra') {
+          ctx2d.fillStyle = '#f8fafc';
+          ctx2d.beginPath();
+          ctx2d.moveTo(-58 * scale, -40 * scale);
+          ctx2d.quadraticCurveTo(0, -90 * scale, 58 * scale, -40 * scale);
+          ctx2d.lineTo(68 * scale, 70 * scale);
+          ctx2d.lineTo(-68 * scale, 70 * scale);
+          ctx2d.closePath();
+          ctx2d.fill();
+        }
+
+        if (state.hairStyle === 'bob' && state.headwear !== 'ghutra') {
+          ctx2d.fillStyle = state.hairColor;
+          ctx2d.beginPath();
+          ctx2d.roundRect(-62 * scale, -52 * scale, 124 * scale, 118 * scale, 36 * scale);
+          ctx2d.fill();
+        }
+
+        ctx2d.fillStyle = state.skinColor;
+        ctx2d.beginPath();
+        if (state.face2d === 'round') {
+          ctx2d.arc(0, 0, 56 * scale, 0, Math.PI * 2);
+        } else if (state.face2d === 'square') {
+          ctx2d.roundRect(-52 * scale, -56 * scale, 104 * scale, 112 * scale, 24 * scale);
+        } else {
+          ctx2d.ellipse(0, 0, 50 * scale, 58 * scale, 0, 0, Math.PI * 2);
+        }
+        ctx2d.fill();
+
+        if (state.beard === 'full') {
+          ctx2d.fillStyle = state.hairColor;
+          ctx2d.beginPath();
+          ctx2d.arc(0, 14 * scale, 48 * scale, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx2d.fill();
+        } else if (state.beard === 'goatee') {
+          ctx2d.fillStyle = state.hairColor;
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, 42 * scale, 16 * scale, 18 * scale, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+
+        ctx2d.fillStyle = state.skinColor;
+        ctx2d.beginPath();
+        ctx2d.arc(-52 * scale, 2 * scale, 10 * scale, 0, Math.PI * 2);
+        ctx2d.arc(52 * scale, 2 * scale, 10 * scale, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        const eyeH = isBlinking ? 2 * scale : 11 * scale;
+        [-20 * scale, 20 * scale].forEach(ex => {
+          ctx2d.fillStyle = '#ffffff';
+          ctx2d.beginPath();
+          ctx2d.ellipse(ex, -6 * scale, 11 * scale, eyeH, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          if (!isBlinking) {
+            ctx2d.fillStyle = state.eyeColor;
+            ctx2d.beginPath();
+            ctx2d.arc(ex, -6 * scale, 6 * scale, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.fillStyle = '#090d16';
+            ctx2d.beginPath();
+            ctx2d.arc(ex, -6 * scale, 3 * scale, 0, Math.PI * 2);
+            ctx2d.fill();
+          }
+        });
+
+        ctx2d.strokeStyle = state.hairColor;
+        ctx2d.lineWidth = 4 * scale;
+        ctx2d.lineCap = 'round';
+        const browDrop = (state.mood === 'serious' || emo === 'intense') ? 4 * scale : 0;
+        ctx2d.beginPath();
+        ctx2d.moveTo(-30 * scale, -24 * scale + browDrop);
+        ctx2d.lineTo(-10 * scale, -26 * scale);
+        ctx2d.moveTo(10 * scale, -26 * scale);
+        ctx2d.lineTo(30 * scale, -24 * scale + browDrop);
+        ctx2d.stroke();
+
+        ctx2d.fillStyle = '#3b0a14';
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 24 * scale, 16 * scale, (3.5 + mouthOpen * 0.65) * scale, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        if (state.hairStyle !== 'none' && state.headwear !== 'ghutra') {
+          ctx2d.fillStyle = state.hairColor;
+          if (state.hairStyle === 'short' || state.hairStyle === 'bob') {
+            ctx2d.beginPath();
+            ctx2d.arc(0, -14 * scale, 54 * scale, Math.PI, 0);
+            ctx2d.fill();
+          } else if (state.hairStyle === 'spiky') {
+            ctx2d.beginPath();
+            ctx2d.moveTo(-48 * scale, -24 * scale);
+            for (let i = -3; i <= 3; i++) {
+              ctx2d.lineTo(i * 14 * scale, (-78 + Math.abs(i) * 6) * scale);
+              ctx2d.lineTo((i * 14 + 7) * scale, -44 * scale);
+            }
+            ctx2d.lineTo(48 * scale, -24 * scale);
+            ctx2d.fill();
+          } else if (state.hairStyle === 'bun') {
+            ctx2d.beginPath();
+            ctx2d.arc(0, -14 * scale, 54 * scale, Math.PI, 0);
+            ctx2d.fill();
+            ctx2d.beginPath();
+            ctx2d.arc(0, -74 * scale, 20 * scale, 0, Math.PI * 2);
+            ctx2d.fill();
+          } else if (state.hairStyle === 'mohawk') {
+            ctx2d.beginPath();
+            ctx2d.roundRect(-12 * scale, -84 * scale, 24 * scale, 48 * scale, 8 * scale);
+            ctx2d.fill();
+          }
+        }
+
+        if (state.eyewear === 'round') {
+          ctx2d.strokeStyle = '#111827';
+          ctx2d.lineWidth = 3 * scale;
+          ctx2d.beginPath();
+          ctx2d.arc(-20 * scale, -6 * scale, 15 * scale, 0, Math.PI * 2);
+          ctx2d.moveTo(-5 * scale, -6 * scale);
+          ctx2d.lineTo(5 * scale, -6 * scale);
+          ctx2d.stroke();
+          ctx2d.beginPath();
+          ctx2d.arc(20 * scale, -6 * scale, 15 * scale, 0, Math.PI * 2);
+          ctx2d.stroke();
+        } else if (state.eyewear === 'shades') {
+          ctx2d.fillStyle = '#090d16';
+          ctx2d.fillRect(-38 * scale, -16 * scale, 32 * scale, 18 * scale);
+          ctx2d.fillRect(6 * scale, -16 * scale, 32 * scale, 18 * scale);
+          ctx2d.fillRect(-6 * scale, -12 * scale, 12 * scale, 4 * scale);
+        } else if (state.eyewear === 'visor') {
+          ctx2d.fillStyle = 'rgba(6, 182, 212, 0.85)';
+          ctx2d.beginPath();
+          ctx2d.roundRect(-42 * scale, -18 * scale, 84 * scale, 22 * scale, 6 * scale);
+          ctx2d.fill();
+        }
+
+        if (state.headwear === 'ghutra') {
+          ctx2d.strokeStyle = '#0f172a';
+          ctx2d.lineWidth = 10 * scale;
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, -48 * scale, 48 * scale, 12 * scale, 0, 0, Math.PI * 2);
+          ctx2d.stroke();
+        } else if (state.headwear === 'crown') {
+          ctx2d.fillStyle = '#facc15';
+          ctx2d.beginPath();
+          ctx2d.moveTo(-28 * scale, -54 * scale);
+          ctx2d.lineTo(-22 * scale, -82 * scale);
+          ctx2d.lineTo(-8 * scale, -64 * scale);
+          ctx2d.lineTo(0, -88 * scale);
+          ctx2d.lineTo(8 * scale, -64 * scale);
+          ctx2d.lineTo(22 * scale, -82 * scale);
+          ctx2d.lineTo(28 * scale, -54 * scale);
+          ctx2d.closePath();
+          ctx2d.fill();
+        } else if (state.headwear === 'cap') {
+          ctx2d.fillStyle = '#ef4444';
+          ctx2d.beginPath();
+          ctx2d.arc(0, -34 * scale, 52 * scale, Math.PI, 0);
+          ctx2d.fill();
+          ctx2d.fillRect(-52 * scale, -38 * scale, 118 * scale, 9 * scale);
+        } else if (state.headwear === 'headphones') {
+          ctx2d.strokeStyle = '#334155';
+          ctx2d.lineWidth = 7 * scale;
+          ctx2d.beginPath();
+          ctx2d.arc(0, -6 * scale, 58 * scale, Math.PI, 0);
+          ctx2d.stroke();
+          ctx2d.fillStyle = '#6366f1';
+          ctx2d.fillRect(-64 * scale, -22 * scale, 14 * scale, 36 * scale);
+          ctx2d.fillRect(50 * scale, -22 * scale, 14 * scale, 36 * scale);
+        }
+
+        ctx2d.restore();
+        ctx2d.restore();
+        ctx2d.restore();
+      }
+
+      // ==========================================
+      // 5. IMAGE-TO-3D MODEL CONVERTER
       // ==========================================
       function analyzeImageColorsAndConvert(imgSrc, autoSpeak) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
-          // Sample dominant colors for 3D body & skin
           try {
             const c = document.createElement('canvas');
             c.width = 48;
@@ -654,7 +1156,6 @@
             ctx.drawImage(img, 0, 0, 48, 48);
             const data = ctx.getImageData(0, 0, 48, 48).data;
 
-            // Center-top for face/skin, bottom-center for outfit
             let sr = 0, sg = 0, sb = 0, sc = 0;
             let or = 0, og = 0, ob = 0, oc = 0;
             for (let y = 0; y < 48; y++) {
@@ -672,7 +1173,6 @@
             if (sc > 0) state.photoSkinColor = toHex(sr / sc, sg / sc, sb / sc);
             if (oc > 0) state.photoDominantColor = toHex(or / oc, og / oc, ob / oc);
           } catch (e) {
-            // CORS-tainted canvas fallback
             state.photoDominantColor = '#4f46e5';
             state.photoSkinColor = '#f3c6a5';
           }
@@ -680,6 +1180,7 @@
           state.photoTextureUrl = imgSrc;
           state.archetype = 'photo3d';
           state.outfitColor = state.photoDominantColor;
+          setStudioMode('3d');
           buildCharacter();
           syncAllControls();
           showToast('Converted image to 3D talking model!');
@@ -696,7 +1197,7 @@
       }
 
       // ==========================================
-      // 4. PROCEDURAL & PHOTO-3D CHARACTER BUILDER
+      // 6. PROCEDURAL & PHOTO-3D CHARACTER BUILDER
       // ==========================================
       function clearGroup(grp) {
         while (grp.children.length > 0) {
@@ -716,6 +1217,7 @@
         const isChibi = state.archetype === 'chibi';
         const isRobot = state.archetype === 'robot';
         const isPhoto3D = state.archetype === 'photo3d';
+        const isThobe = state.outfit3d === 'thobe';
 
         const effectiveSkin = isPhoto3D ? state.photoSkinColor : state.skinColor;
         const skinMat = new THREE.MeshStandardMaterial({
@@ -742,42 +1244,74 @@
         bodyGroup.add(upperBody);
         rig.upperBody = upperBody;
 
-        const headScale = isChibi ? 1.25 : (isPhoto3D ? 1.15 : 1.0);
-        const legLen = isChibi ? 0.48 : 0.68;
+        const baseHeadScale = isChibi ? 1.25 : (isPhoto3D ? 1.15 : 1.0);
+        const headScale = baseHeadScale * state.propHead;
+        const wScale = state.propWidth;
+        const hScale = state.propHeight;
+
+        const legLen = (isChibi ? 0.48 : 0.68) * hScale;
         const shoeH = 0.14;
-        const torsoH = isChibi ? 0.72 : 0.98;
+        const torsoH = (isChibi ? 0.72 : 0.98) * hScale;
         const torsoY = shoeH + legLen + torsoH / 2 - 0.04;
-        const headY = torsoY + torsoH / 2 + (isChibi ? 0.38 : 0.48);
+        const headY = torsoY + torsoH / 2 + (isChibi ? 0.38 : 0.48) * state.propHead;
 
         // Legs & Shoes planted firmly on y = 0
         const legGeo = isRobot
-          ? new THREE.BoxGeometry(0.22, legLen, 0.22)
-          : new THREE.CylinderGeometry(0.11, 0.095, legLen, 16);
-        const shoeGeo = new THREE.BoxGeometry(0.22, shoeH, 0.34);
+          ? new THREE.BoxGeometry(0.22 * wScale, legLen, 0.22)
+          : new THREE.CylinderGeometry(0.11 * wScale, 0.095 * wScale, legLen, 16);
+        const shoeGeo = new THREE.BoxGeometry(0.22 * wScale, shoeH, 0.34);
 
-        [-0.18, 0.18].forEach(x => {
-          const leg = new THREE.Mesh(legGeo, darkMat);
+        [-0.18 * wScale, 0.18 * wScale].forEach(x => {
+          const leg = new THREE.Mesh(legGeo, isThobe ? outfitMat : darkMat);
           leg.position.set(x, shoeH + legLen / 2 - 0.02, 0);
           leg.castShadow = true;
           bodyGroup.add(leg);
 
-          const shoe = new THREE.Mesh(shoeGeo, outfitMat);
+          const shoe = new THREE.Mesh(shoeGeo, isThobe ? darkMat : outfitMat);
           shoe.position.set(x, shoeH / 2, 0.05);
           shoe.castShadow = true;
           shoe.receiveShadow = true;
           bodyGroup.add(shoe);
         });
 
-        // Torso
-        const torsoGeo = isRobot
-          ? new THREE.BoxGeometry(0.74, torsoH, 0.44)
-          : new THREE.CylinderGeometry(0.32, 0.36, torsoH, 24);
-        const torso = new THREE.Mesh(torsoGeo, outfitMat);
-        torso.position.y = torsoY;
-        torso.castShadow = true;
-        torso.receiveShadow = true;
-        upperBody.add(torso);
-        rig.torsoMesh = torso;
+        // Torso or Flowing Thobe
+        if (isThobe && !isRobot) {
+          const robeH = torsoH + legLen * 0.85;
+          const robe = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32 * wScale, 0.48 * wScale, robeH, 28),
+            outfitMat
+          );
+          robe.position.y = shoeH + legLen * 0.15 + robeH / 2;
+          robe.castShadow = true;
+          robe.receiveShadow = true;
+          upperBody.add(robe);
+          rig.torsoMesh = robe;
+
+          // Thobe placket & pocket detail
+          const placket = new THREE.Mesh(
+            new THREE.BoxGeometry(0.06, 0.32, 0.04),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })
+          );
+          placket.position.set(0, torsoY + 0.24, 0.33 * wScale);
+          upperBody.add(placket);
+
+          const pocket = new THREE.Mesh(
+            new THREE.BoxGeometry(0.14, 0.15, 0.02),
+            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })
+          );
+          pocket.position.set(0.17 * wScale, torsoY + 0.16, 0.33 * wScale);
+          upperBody.add(pocket);
+        } else {
+          const torsoGeo = isRobot
+            ? new THREE.BoxGeometry(0.74 * wScale, torsoH, 0.44)
+            : new THREE.CylinderGeometry(0.32 * wScale, 0.36 * wScale, torsoH, 24);
+          const torso = new THREE.Mesh(torsoGeo, outfitMat);
+          torso.position.y = torsoY;
+          torso.castShadow = true;
+          torso.receiveShadow = true;
+          upperBody.add(torso);
+          rig.torsoMesh = torso;
+        }
 
         if (isRobot) {
           const core = new THREE.Mesh(
@@ -788,23 +1322,21 @@
           core.position.set(0, torsoY + 0.1, 0.22);
           upperBody.add(core);
         } else {
-          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 12, 24), skinMat);
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 12, 24), isThobe ? outfitMat : skinMat);
           collar.rotation.x = Math.PI / 2;
           collar.position.set(0, torsoY + torsoH / 2 - 0.02, 0);
           upperBody.add(collar);
         }
 
-        // Neck
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 16), skinMat);
         neck.position.y = torsoY + torsoH / 2 + 0.06;
         upperBody.add(neck);
 
-        // Arms
         function createArm(side) {
           const armPivot = new THREE.Group();
-          armPivot.position.set(side * (isRobot ? 0.48 : 0.41), torsoY + torsoH / 2 - 0.1, 0);
+          armPivot.position.set(side * (isRobot ? 0.48 : 0.41) * wScale, torsoY + torsoH / 2 - 0.1, 0);
 
-          const armLen = isChibi ? 0.52 : 0.68;
+          const armLen = (isChibi ? 0.52 : 0.68) * hScale;
           const armMesh = new THREE.Mesh(
             isRobot ? new THREE.BoxGeometry(0.18, armLen, 0.18) : new THREE.CylinderGeometry(0.09, 0.08, armLen, 16),
             outfitMat
@@ -828,7 +1360,6 @@
         rig.leftArm = createArm(-1);
         rig.rightArm = createArm(1);
 
-        // Head Group
         const headGroup = new THREE.Group();
         headGroup.position.set(0, headY, 0);
         headGroup.scale.setScalar(headScale);
@@ -836,7 +1367,6 @@
         rig.headGroup = headGroup;
 
         if (isPhoto3D && state.photoTextureUrl) {
-          // 3D Sculpted Photo Head: Sphere back + Depth-extruded front face shield + articulated talking mouth
           const texLoader = new THREE.TextureLoader();
           const photoTex = texLoader.load(state.photoTextureUrl);
           photoTex.encoding = THREE.sRGBEncoding;
@@ -846,9 +1376,7 @@
           headSphere.castShadow = true;
           headGroup.add(headSphere);
 
-          // Curved 3D front face relief mesh with the uploaded image
           const faceGeo = new THREE.SphereGeometry(0.465, 32, 32, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.16, Math.PI * 0.68);
-          // Rotate so UV faces +Z
           faceGeo.rotateY(Math.PI * 0.5);
           const faceMat = new THREE.MeshStandardMaterial({
             map: photoTex,
@@ -860,7 +1388,6 @@
           faceMesh.castShadow = true;
           headGroup.add(faceMesh);
 
-          // Articulated talking mouth on the lower face
           const mouthGroup = new THREE.Group();
           mouthGroup.position.set(0, -0.17, 0.435);
           headGroup.add(mouthGroup);
@@ -893,7 +1420,6 @@
           return;
         }
 
-        // Standard 3D Head (Stylized / Chibi / Robot)
         const headGeo = isRobot
           ? new THREE.BoxGeometry(0.78, 0.72, 0.72)
           : new THREE.SphereGeometry(0.45, 32, 32);
@@ -993,8 +1519,34 @@
           headGroup.add(nose);
         }
 
+        // Beard / Facial Hair (Full Beard or Goatee)
+        if (!isRobot && state.beard !== 'none') {
+          if (state.beard === 'full') {
+            const beardMain = new THREE.Mesh(
+              new THREE.SphereGeometry(0.455, 24, 24, 0, Math.PI * 2, Math.PI * 0.56, Math.PI * 0.42),
+              hairMat
+            );
+            beardMain.scale.set(1.01, 1.07, 0.99);
+            beardMain.position.set(0, -0.02, 0.015);
+            headGroup.add(beardMain);
+
+            const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.036, 0.06), hairMat);
+            mustache.position.set(0, -0.11, 0.42);
+            headGroup.add(mustache);
+          } else if (state.beard === 'goatee') {
+            const chinBeard = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), hairMat);
+            chinBeard.scale.set(1.0, 1.25, 0.65);
+            chinBeard.position.set(0, -0.32, 0.33);
+            headGroup.add(chinBeard);
+
+            const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.03, 0.05), hairMat);
+            mustache.position.set(0, -0.11, 0.42);
+            headGroup.add(mustache);
+          }
+        }
+
         const mouthGroup = new THREE.Group();
-        mouthGroup.position.set(0, -0.17, isRobot ? 0.365 : 0.39);
+        mouthGroup.position.set(0, -0.18, isRobot ? 0.365 : 0.415);
         headGroup.add(mouthGroup);
         rig.mouthGroup = mouthGroup;
 
@@ -1023,8 +1575,8 @@
 
         applyMoodToFace(state.mood);
 
-        // Hair Styles
-        if (state.hairStyle !== 'none') {
+        // Hair (skip when wearing Ghutra)
+        if (state.hairStyle !== 'none' && state.headwear !== 'ghutra') {
           const hairGroup = new THREE.Group();
           headGroup.add(hairGroup);
 
@@ -1075,7 +1627,6 @@
           }
         }
 
-        // Eyewear
         if (state.eyewear !== 'none') {
           const glassGroup = new THREE.Group();
           glassGroup.position.set(0, eyeY, (isRobot ? 0.39 : 0.43));
@@ -1114,9 +1665,42 @@
           headGroup.add(glassGroup);
         }
 
-        // Headwear
+        // Headwear (including Ghutra & Agal)
         if (state.headwear !== 'none') {
-          if (state.headwear === 'cap') {
+          if (state.headwear === 'ghutra') {
+            const ghutraMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75, side: THREE.DoubleSide });
+            const agalMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.15 });
+
+            // Top dome
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.49, 28, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), ghutraMat);
+            cap.position.y = 0.04;
+            cap.rotation.x = -0.18;
+            cap.castShadow = true;
+            headGroup.add(cap);
+
+            // Side & back flowing drapes
+            [-1, 1].forEach(side => {
+              const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.86, 16), ghutraMat);
+              drape.position.set(side * 0.4, -0.25, -0.1);
+              drape.rotation.z = side * 0.12;
+              drape.castShadow = true;
+              headGroup.add(drape);
+            });
+            const backDrape = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.42, 0.52, 0.85, 24, 1, true, Math.PI * 0.55, Math.PI * 0.9),
+              ghutraMat
+            );
+            backDrape.position.set(0, -0.24, -0.12);
+            headGroup.add(backDrape);
+
+            // Double Black Agal rings
+            [0.34, 0.39].forEach(yPos => {
+              const agal = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.036, 12, 32), agalMat);
+              agal.rotation.x = Math.PI / 2 - 0.15;
+              agal.position.set(0, yPos, -0.02);
+              headGroup.add(agal);
+            });
+          } else if (state.headwear === 'cap') {
             const capMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.7 });
             const dome = new THREE.Mesh(new THREE.SphereGeometry(0.485, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.45), capMat);
             dome.position.y = 0.12;
@@ -1158,7 +1742,7 @@
         const isRobot = state.archetype === 'robot';
         const baseY = isRobot ? 0.19 : 0.21;
 
-        if (m === 'happy' || m === 'excited') {
+        if (m === 'happy' || m === 'excited' || m === 'welcome_host') {
           rig.leftBrow.position.y = baseY + 0.025;
           rig.rightBrow.position.y = baseY + 0.025;
           rig.leftBrow.rotation.z = 0.12;
@@ -1187,14 +1771,17 @@
       }
 
       // ==========================================
-      // 5. EMOTION SENTIMENT & HUMAN ACTING ENGINE
+      // 7. EMOTION SENTIMENT & HUMAN ACTING ENGINE
       // ==========================================
       function detectTextEmotion(text) {
         const lower = (text || '').toLowerCase();
+        if (/(ahlan|welcome|peace|joy|courtyard|home|salam|أهلا|مرحبا|السلام|بيتنا)/.test(lower)) {
+          return { id: 'welcome_host', label: 'Warm Host Greeting', faceMood: 'happy' };
+        }
         if (/(\?|why|how|what|when|where|who|should|هل|كيف|لماذا|متى|أين)/.test(lower)) {
           return { id: 'curious', label: 'Curious & Questioning', faceMood: 'curious' };
         }
-        if (/(!|wow|whoa|amazing|awesome|great|excited|love|happy|welcome|مرحبا|أهلا|سعيد|رائع|مذهل)/.test(lower)) {
+        if (/(!|wow|whoa|amazing|awesome|great|excited|love|happy|سعيد|رائع|مذهل)/.test(lower)) {
           return { id: 'excited', label: 'Enthusiastic & Warm', faceMood: 'excited' };
         }
         if (/(sorry|sad|miss|unfortunately|tough|hard|hurt|آسف|حزين|للأسف)/.test(lower)) {
@@ -1207,12 +1794,37 @@
       }
 
       // ==========================================
-      // 6. BACKGROUNDS, GROUNDING & LIGHTING
+      // 8. BACKGROUNDS, COURTYARD, SPARKLES & LIGHTING
       // ==========================================
       let bgStars = null;
+      let goldParticlePoints = null;
+
+      function updateGoldParticles() {
+        clearGroup(particlesGroup);
+        goldParticlePoints = null;
+        if (!state.goldParticles) return;
+
+        const count = 140;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(count * 3);
+        for (let i = 0; i < count * 3; i += 3) {
+          pos[i] = (Math.random() - 0.5) * 8;
+          pos[i + 1] = Math.random() * 4.2 + 0.1;
+          pos[i + 2] = (Math.random() - 0.5) * 6;
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const mat = new THREE.PointsMaterial({
+          color: 0xfde047,
+          size: 0.065,
+          transparent: true,
+          opacity: 0.82
+        });
+        goldParticlePoints = new THREE.Points(geo, mat);
+        particlesGroup.add(goldParticlePoints);
+      }
 
       function addGroundedFloor(solidFloorColor) {
-        if (state.stance !== 'grounded') return;
+        if (state.stance !== 'grounded' || state.mode !== '3d') return;
         const shadowPlane = new THREE.Mesh(
           new THREE.PlaneGeometry(18, 18),
           new THREE.ShadowMaterial({ opacity: 0.42 })
@@ -1245,7 +1857,41 @@
         bgVideoEl.classList.add('hidden');
         try { bgVideoEl.pause(); } catch (e) {}
 
-        if (state.background === 'studio-dark') {
+        if (state.background === 'courtyard') {
+          container.style.background = 'linear-gradient(180deg, #fde68a 0%, #d97706 45%, #78350f 100%)';
+          const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe7d3b0, roughness: 0.85 });
+          const trimMat = new THREE.MeshStandardMaterial({ color: 0xc2a378, roughness: 0.8 });
+          const waterMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.15, metalness: 0.25 });
+
+          // Sandstone Floor
+          const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 0.16, 48), stoneMat);
+          floor.position.y = -0.08;
+          floor.receiveShadow = true;
+          envGroup.add(floor);
+
+          // Courtyard Fountain Pool behind character
+          const poolRim = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.16, 12, 32), trimMat);
+          poolRim.rotation.x = Math.PI / 2;
+          poolRim.position.set(0, 0.14, -2.8);
+          envGroup.add(poolRim);
+
+          const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 0.08, 32), waterMat);
+          poolWater.position.set(0, 0.1, -2.8);
+          envGroup.add(poolWater);
+
+          // Sandstone Pillars & Archways
+          [-2.8, -1.4, 1.4, 2.8].forEach(px => {
+            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.8, 16), stoneMat);
+            pillar.position.set(px, 1.9, -4.6);
+            pillar.castShadow = true;
+            envGroup.add(pillar);
+          });
+          const archWall = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.2, 0.5), trimMat);
+          archWall.position.set(0, 4.1, -4.6);
+          envGroup.add(archWall);
+
+          addGroundedFloor(null);
+        } else if (state.background === 'studio-dark') {
           container.style.background = 'radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 80%)';
           addGroundedFloor(0x162033);
         } else if (state.background === 'cyber-grid') {
@@ -1313,7 +1959,7 @@
           container.style.background = state.customBgColor;
           addGroundedFloor(null);
         } else if (state.background === 'custom-image' && state.customBgTexture) {
-          if (state.use360Dome) {
+          if (state.use360Dome && state.mode === '3d') {
             const texLoader = new THREE.TextureLoader();
             const tex = texLoader.load(state.customBgTexture);
             tex.encoding = THREE.sRGBEncoding;
@@ -1350,13 +1996,13 @@
           fillLight.color.setHex(0x38bdf8);
           fillLight.intensity = 0.35;
         } else if (state.lighting === 'warm') {
-          ambientLight.intensity = 0.6;
+          ambientLight.intensity = 0.65;
           keyLight.color.setHex(0xfde68a);
-          keyLight.intensity = 1.15;
+          keyLight.intensity = 1.18;
           rimLight.color.setHex(0xf97316);
           rimLight.intensity = 0.7;
           fillLight.color.setHex(0xfbbf24);
-          fillLight.intensity = 0.3;
+          fillLight.intensity = 0.35;
         } else if (state.lighting === 'neon') {
           ambientLight.intensity = 0.4;
           keyLight.color.setHex(0xe879f9);
@@ -1376,13 +2022,41 @@
       }
 
       // ==========================================
-      // 7. CAMERA ORBIT & HUMAN ACTING ANIMATION LOOP
+      // 9. STUDIO MODE SWITCHER (2D vs 3D)
+      // ==========================================
+      function setStudioMode(mode) {
+        state.mode = mode;
+        const is2D = mode === '2d';
+        document.getElementById('section-2d-creator').classList.toggle('hidden', !is2D);
+        document.getElementById('section-3d-creator').classList.toggle('hidden', is2D);
+        stage2dCanvas.classList.toggle('hidden', !is2D);
+        renderer.domElement.classList.toggle('hidden', is2D);
+        camPresetsBar.classList.toggle('hidden', is2D);
+        sceneBadge.textContent = is2D ? '2D Character Stage' : 'Drag to orbit · Scroll to zoom';
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === mode;
+          if (btn.closest('header')) {
+            btn.className = `mode-btn px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'}`;
+          } else {
+            btn.className = `mode-btn py-2 px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'}`;
+          }
+        });
+        applyBackground();
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setStudioMode(btn.dataset.mode));
+      });
+
+      // ==========================================
+      // 10. CAMERA ORBIT & ANIMATION LOOP
       // ==========================================
       let isDragging = false;
       let prevPointer = { x: 0, y: 0 };
 
       container.addEventListener('pointerdown', (e) => {
-        if (e.target !== renderer.domElement) return;
+        if (state.mode !== '3d' || e.target !== renderer.domElement) return;
         isDragging = true;
         prevPointer = { x: e.clientX, y: e.clientY };
       });
@@ -1397,6 +2071,7 @@
       window.addEventListener('pointerup', () => { isDragging = false; });
 
       container.addEventListener('wheel', (e) => {
+        if (state.mode !== '3d') return;
         e.preventDefault();
         camTarget.radius = Math.max(2.2, Math.min(7.5, camTarget.radius + e.deltaY * 0.003));
       }, { passive: false });
@@ -1407,6 +2082,11 @@
           camTarget.phi = 1.48;
           camTarget.radius = 4.4;
           camTarget.yOffset = 1.05;
+        } else if (preset === 'host') {
+          camTarget.theta = 0.04;
+          camTarget.phi = 1.5;
+          camTarget.radius = 3.05;
+          camTarget.yOffset = 1.48;
         } else if (preset === 'angle' || preset === 'reset') {
           camTarget.theta = 0.28;
           camTarget.phi = 1.48;
@@ -1426,6 +2106,8 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        stage2dCanvas.width = w;
+        stage2dCanvas.height = h;
       }
       window.addEventListener('resize', handleResize);
 
@@ -1438,20 +2120,23 @@
 
       function drawCompositeFrame() {
         if (!recCanvas || !recCtx) return;
-        const w = renderer.domElement.width;
-        const h = renderer.domElement.height;
+        const activeCanvas = state.mode === '2d' ? stage2dCanvas : renderer.domElement;
+        const w = activeCanvas.width;
+        const h = activeCanvas.height;
         if (recCanvas.width !== w || recCanvas.height !== h) {
           recCanvas.width = w;
           recCanvas.height = h;
         }
 
-        if (state.background === 'custom-image' && state.customBgImgEl && !state.use360Dome) {
+        if (state.background === 'custom-image' && state.customBgImgEl && (!state.use360Dome || state.mode === '2d')) {
           recCtx.drawImage(state.customBgImgEl, 0, 0, w, h);
         } else if (state.background === 'custom-video' && bgVideoEl && !bgVideoEl.paused) {
           recCtx.drawImage(bgVideoEl, 0, 0, w, h);
         } else {
           const grad = recCtx.createLinearGradient(0, 0, w, h);
-          if (state.background === 'grad-sunset') {
+          if (state.background === 'courtyard') {
+            grad.addColorStop(0, '#fde68a'); grad.addColorStop(0.5, '#d97706'); grad.addColorStop(1, '#78350f');
+          } else if (state.background === 'grad-sunset') {
             grad.addColorStop(0, '#f97316'); grad.addColorStop(1, '#db2777');
           } else if (state.background === 'grad-ocean') {
             grad.addColorStop(0, '#0ea5e9'); grad.addColorStop(1, '#1e3a8a');
@@ -1472,7 +2157,7 @@
           recCtx.fillRect(0, 0, w, h);
         }
 
-        recCtx.drawImage(renderer.domElement, 0, 0, w, h);
+        recCtx.drawImage(activeCanvas, 0, 0, w, h);
 
         if (state.isSpeaking && state.showSubtitles && state.currentSubtitle) {
           const fontSize = Math.max(18, Math.round(w * 0.024));
@@ -1500,6 +2185,32 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.elapsedTime;
 
+        let isBlinking = false;
+        if (t > nextBlinkTime) {
+          blinkProgress += dt * 10;
+          isBlinking = blinkProgress < 0.8;
+          if (blinkProgress >= 1) {
+            blinkProgress = 0;
+            nextBlinkTime = t + 2.2 + Math.random() * 3.0;
+          }
+        }
+
+        if (state.isSpeaking) {
+          state.speechIntensity = Math.max(0.28, state.speechIntensity * 0.92);
+          state.gesturePulse *= 0.9;
+        }
+
+        if (goldParticlePoints) {
+          goldParticlePoints.rotation.y += dt * 0.04;
+          goldParticlePoints.position.y = Math.sin(t * 0.9) * 0.08;
+        }
+
+        if (state.mode === '2d') {
+          render2DStage(t, isBlinking);
+          if (isRecording) drawCompositeFrame();
+          return;
+        }
+
         camCurrent.theta += (camTarget.theta - camCurrent.theta) * 0.1;
         camCurrent.phi += (camTarget.phi - camCurrent.phi) * 0.1;
         camCurrent.radius += (camTarget.radius - camCurrent.radius) * 0.1;
@@ -1523,26 +2234,15 @@
             rig.upperBody.position.y = 0;
           }
 
-          // Blinking
           if (state.archetype !== 'robot' && state.archetype !== 'photo3d' && rig.leftEyelid && rig.rightEyelid) {
-            if (t > nextBlinkTime) {
-              blinkProgress += dt * 10;
-              const lidAngle = blinkProgress < 1
-                ? -Math.PI * 0.45 + Math.sin(blinkProgress * Math.PI) * (Math.PI * 0.45)
-                : -Math.PI * 0.45;
-              rig.leftEyelid.rotation.x = lidAngle;
-              rig.rightEyelid.rotation.x = lidAngle;
-              if (blinkProgress >= 1) {
-                blinkProgress = 0;
-                nextBlinkTime = t + 2.2 + Math.random() * 3.0;
-              }
-            }
+            const lidAngle = isBlinking
+              ? -Math.PI * 0.45 + Math.sin(blinkProgress * Math.PI) * (Math.PI * 0.45)
+              : -Math.PI * 0.45;
+            rig.leftEyelid.rotation.x = lidAngle;
+            rig.rightEyelid.rotation.x = lidAngle;
           }
 
-          // Human-like Acting & Lip-Sync
           if (state.isSpeaking) {
-            state.speechIntensity = Math.max(0.28, state.speechIntensity * 0.92);
-            state.gesturePulse *= 0.9;
             const syllableWave = (Math.sin(t * 17) * 0.5 + 0.5) * 0.65 + (Math.sin(t * 29) * 0.5 + 0.5) * 0.35;
             const openAmt = syllableWave * state.speechIntensity;
 
@@ -1553,12 +2253,16 @@
             }
 
             const emo = state.actingEmotion;
-            // Subtle torso weight shift & lean
+            const elapsedSpeech = t - state.speechStartTime;
             rig.upperBody.rotation.y = Math.sin(t * 1.6) * 0.06;
             rig.upperBody.rotation.x = emo === 'intense' ? 0.08 : (emo === 'empathetic' ? 0.05 : Math.sin(t * 2.2) * 0.03);
 
             if (rig.headGroup) {
-              if (emo === 'curious') {
+              if (emo === 'welcome_host') {
+                rig.headGroup.rotation.y = Math.sin(t * 2.2) * 0.11;
+                rig.headGroup.rotation.x = Math.sin(t * 3.8) * 0.05;
+                rig.headGroup.rotation.z = Math.sin(t * 1.8) * 0.04;
+              } else if (emo === 'curious') {
                 rig.headGroup.rotation.z = 0.14 + Math.sin(t * 2.0) * 0.04;
                 rig.headGroup.rotation.y = Math.sin(t * 2.8) * 0.14;
                 rig.headGroup.rotation.x = -0.04 + Math.sin(t * 4.0) * 0.04;
@@ -1582,32 +2286,49 @@
             }
 
             if (rig.leftArm && rig.rightArm) {
-              if (emo === 'curious') {
-                // One hand raised in questioning pose, other relaxed
+              if (emo === 'welcome_host') {
+                // Choreographed host acting: hand-over-heart -> open welcome -> both hands open -> heart
+                const phase = elapsedSpeech % 8;
+                if (phase < 2.2) {
+                  // Right hand over heart
+                  rig.rightArm.rotation.x = -0.85;
+                  rig.rightArm.rotation.z = 0.35;
+                  rig.leftArm.rotation.x = -0.1;
+                  rig.leftArm.rotation.z = 0.14;
+                } else if (phase < 5.0) {
+                  // Open welcoming palm gesture
+                  rig.rightArm.rotation.x = -0.7 + Math.sin(t * 3.0) * 0.15;
+                  rig.rightArm.rotation.z = -0.28;
+                  rig.leftArm.rotation.x = -0.35 + Math.cos(t * 2.8) * 0.14;
+                  rig.leftArm.rotation.z = 0.22;
+                } else {
+                  // Both hands open warmly
+                  rig.rightArm.rotation.x = -0.65 + Math.sin(t * 2.6) * 0.14;
+                  rig.leftArm.rotation.x = -0.65 + Math.cos(t * 2.6) * 0.14;
+                  rig.rightArm.rotation.z = -0.3;
+                  rig.leftArm.rotation.z = 0.3;
+                }
+              } else if (emo === 'curious') {
                 rig.rightArm.rotation.x = -0.85 + Math.sin(t * 3.2) * 0.18;
                 rig.rightArm.rotation.z = -0.35;
                 rig.leftArm.rotation.x = -0.15 + Math.sin(t * 2.0) * 0.1;
                 rig.leftArm.rotation.z = 0.16;
               } else if (emo === 'excited') {
-                // Wide expressive open-arm gestures
                 rig.leftArm.rotation.x = -0.65 + Math.sin(t * 5.2) * 0.38;
                 rig.rightArm.rotation.x = -0.75 + Math.cos(t * 4.8) * 0.42;
                 rig.leftArm.rotation.z = 0.35 + Math.sin(t * 3.5) * 0.15;
                 rig.rightArm.rotation.z = -0.35 - Math.cos(t * 3.5) * 0.15;
               } else if (emo === 'empathetic') {
-                // Gentle inward hand near heart/chest
                 rig.leftArm.rotation.x = -0.42 + Math.sin(t * 2.2) * 0.12;
                 rig.rightArm.rotation.x = -0.55 + Math.cos(t * 2.1) * 0.12;
                 rig.leftArm.rotation.z = 0.06;
                 rig.rightArm.rotation.z = -0.06;
               } else if (emo === 'intense') {
-                // Assertive chopping/pointing cadence
                 rig.rightArm.rotation.x = -0.75 + Math.sin(t * 6.5) * 0.32;
                 rig.leftArm.rotation.x = -0.35 + Math.cos(t * 4.0) * 0.18;
                 rig.leftArm.rotation.z = 0.18;
                 rig.rightArm.rotation.z = -0.15;
               } else {
-                // Asymmetric natural conversational gestures
                 rig.leftArm.rotation.x = -0.32 + Math.sin(t * 3.8) * 0.25;
                 rig.rightArm.rotation.x = -0.52 + Math.cos(t * 4.4) * 0.32;
                 rig.leftArm.rotation.z = 0.18 + Math.sin(t * 2.4) * 0.08;
@@ -1615,7 +2336,6 @@
               }
             }
           } else {
-            // Smooth return to natural idle
             rig.upperBody.rotation.y += (0 - rig.upperBody.rotation.y) * 0.08;
             rig.upperBody.rotation.x += (0 - rig.upperBody.rotation.x) * 0.08;
 
@@ -1643,7 +2363,7 @@
       }
 
       // ==========================================
-      // 8. VIDEO RECORDING & DOWNLOAD (.webm)
+      // 11. VIDEO RECORDING & DOWNLOAD (.webm)
       // ==========================================
       let mediaRecorder = null;
       let recordedChunks = [];
@@ -1686,7 +2406,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `3d-character-${Date.now()}.webm`;
+          a.download = `character-${state.mode}-${Date.now()}.webm`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -1730,7 +2450,7 @@
       });
 
       // ==========================================
-      // 9. TEXT-TO-SPEECH & ARABIC VOICES ENGINE
+      // 12. TEXT-TO-SPEECH & ARABIC VOICES ENGINE
       // ==========================================
       const speechTextarea = document.getElementById('speech-textarea');
       const quickSpeakInput = document.getElementById('quick-speak-input');
@@ -1805,6 +2525,7 @@
         state.isSpeaking = active;
         state.currentSubtitle = active ? text : '';
         if (active) {
+          state.speechStartTime = clock.elapsedTime;
           if (emotionInfo) {
             state.actingEmotion = emotionInfo.id;
             actingMoodLabel.textContent = `Acting: ${emotionInfo.label}`;
@@ -1909,7 +2630,39 @@
       }
 
       // ==========================================
-      // 10. GOOGLE & OPEN-WEB CHARACTER SEARCH
+      // 13. 1-CLICK ARABIAN HOST PRESET
+      // ==========================================
+      document.getElementById('btn-arabian-host').addEventListener('click', () => {
+        setStudioMode('3d');
+        state.stance = 'grounded';
+        state.archetype = 'humanoid';
+        state.skinColor = '#e0a378';
+        state.hairColor = '#1e1b18';
+        state.beard = 'full';
+        state.mood = 'happy';
+        state.outfit3d = 'thobe';
+        state.outfitColor = '#f8fafc';
+        state.headwear = 'ghutra';
+        state.eyewear = 'none';
+        state.background = 'courtyard';
+        state.lighting = 'warm';
+        state.goldParticles = true;
+        document.getElementById('toggle-gold-particles').checked = true;
+
+        buildCharacter();
+        applyBackground();
+        applyLighting();
+        updateGoldParticles();
+        setCameraPreset('host');
+        syncAllControls();
+
+        const hostLine = 'Ahlan wa sahlan! Welcome to our beautiful courtyard. May peace and joy always find your heart. I hope you feel right at home here.';
+        speakText(hostLine);
+        showToast('Loaded Arabian Courtyard Host!');
+      });
+
+      // ==========================================
+      // 14. GOOGLE & OPEN-WEB CHARACTER SEARCH
       // ==========================================
       const charSearchResults = document.getElementById('char-search-results');
 
@@ -1945,9 +2698,7 @@
             btn.type = 'button';
             btn.className = 'aspect-square rounded-lg overflow-hidden border border-slate-700 hover:border-indigo-400 bg-slate-900 transition cursor-pointer';
             btn.innerHTML = `<img src="${thumb}" alt="Character" class="w-full h-full object-cover" />`;
-            btn.addEventListener('click', () => {
-              analyzeImageColorsAndConvert(thumb, true);
-            });
+            btn.addEventListener('click', () => analyzeImageColorsAndConvert(thumb, true));
             charSearchResults.appendChild(btn);
           });
         } catch (err) {
@@ -1959,9 +2710,7 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
-          analyzeImageColorsAndConvert(ev.target.result, true);
-        };
+        reader.onload = (ev) => analyzeImageColorsAndConvert(ev.target.result, true);
         reader.readAsDataURL(file);
       });
 
@@ -1993,7 +2742,7 @@
       });
 
       // ==========================================
-      // 11. UI BINDINGS & INTERACTIVITY
+      // 15. UI BINDINGS & INTERACTIVITY
       // ==========================================
       function showToast(msg) {
         const toast = document.getElementById('toast');
@@ -2054,9 +2803,25 @@
           const active = btn.dataset.hair === state.hairStyle;
           btn.className = `hair-btn py-1.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
         });
+        document.querySelectorAll('.beard-btn').forEach(btn => {
+          const active = btn.dataset.beard === state.beard;
+          btn.className = `beard-btn py-1.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
+        });
+        document.querySelectorAll('.outfit3d-btn').forEach(btn => {
+          const active = btn.dataset.outfit3d === state.outfit3d;
+          btn.className = `outfit3d-btn py-1.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
+        });
         document.querySelectorAll('.mood-btn').forEach(btn => {
           const active = btn.dataset.mood === state.mood;
           btn.className = `mood-btn py-1.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
+        });
+        document.querySelectorAll('.face2d-btn').forEach(btn => {
+          const active = btn.dataset.face2d === state.face2d;
+          btn.className = `face2d-btn py-1.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
+        });
+        document.querySelectorAll('.outfit2d-btn').forEach(btn => {
+          const active = btn.dataset.outfit2d === state.outfit2d;
+          btn.className = `outfit2d-btn py-1.5 px-2 rounded-lg border text-xs font-medium transition cursor-pointer ${active ? 'border-indigo-500 bg-indigo-500/15 text-white' : 'border-slate-700/80 bg-slate-800/50 hover:bg-slate-800 text-slate-300'}`;
         });
 
         document.getElementById('select-eyewear').value = state.eyewear;
@@ -2083,9 +2848,11 @@
           chip.innerHTML = `<span class="w-2.5 h-2.5 rounded-full" style="background:${p.outfitColor}"></span><span>${p.name}</span>`;
           chip.addEventListener('click', () => {
             Object.assign(state, p);
+            if (p.mode) setStudioMode(p.mode);
             buildCharacter();
             applyBackground();
             applyLighting();
+            updateGoldParticles();
             syncAllControls();
             showToast(`Loaded "${p.name}"`);
           });
@@ -2093,7 +2860,6 @@
         });
       }
 
-      // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.tab;
@@ -2107,7 +2873,6 @@
         });
       });
 
-      // Camera buttons
       document.querySelectorAll('.cam-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const cam = btn.dataset.cam;
@@ -2115,12 +2880,44 @@
           document.querySelectorAll('.cam-btn[data-cam]').forEach(b => {
             if (b.dataset.cam === 'reset') return;
             const active = b.dataset.cam === cam || (cam === 'reset' && b.dataset.cam === 'angle');
-            b.className = `cam-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${active ? 'bg-indigo-600/90 text-white' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`;
+            b.className = `cam-btn px-2 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${active ? 'bg-indigo-600/90 text-white' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`;
           });
         });
       });
 
-      // Stance & Character controls
+      document.getElementById('prop-head-slider').addEventListener('input', (e) => {
+        state.propHead = parseFloat(e.target.value);
+        document.getElementById('prop-head-val').textContent = `${state.propHead.toFixed(2).replace(/\.00$/, '.0')}x`;
+        buildCharacter();
+      });
+      document.getElementById('prop-width-slider').addEventListener('input', (e) => {
+        state.propWidth = parseFloat(e.target.value);
+        document.getElementById('prop-width-val').textContent = `${state.propWidth.toFixed(2).replace(/\.00$/, '.0')}x`;
+        buildCharacter();
+      });
+      document.getElementById('prop-height-slider').addEventListener('input', (e) => {
+        state.propHeight = parseFloat(e.target.value);
+        document.getElementById('prop-height-val').textContent = `${state.propHeight.toFixed(2).replace(/\.00$/, '.0')}x`;
+        buildCharacter();
+      });
+
+      document.querySelectorAll('.face2d-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.face2d = btn.dataset.face2d;
+          state.use2dDrawing = false;
+          document.getElementById('toggle-use-2d-drawing').checked = false;
+          syncAllControls();
+        });
+      });
+      document.querySelectorAll('.outfit2d-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.outfit2d = btn.dataset.outfit2d;
+          state.use2dDrawing = false;
+          document.getElementById('toggle-use-2d-drawing').checked = false;
+          syncAllControls();
+        });
+      });
+
       document.querySelectorAll('.stance-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.stance = btn.dataset.stance;
@@ -2142,6 +2939,20 @@
       document.querySelectorAll('.hair-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.hairStyle = btn.dataset.hair;
+          buildCharacter();
+          syncAllControls();
+        });
+      });
+      document.querySelectorAll('.beard-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.beard = btn.dataset.beard;
+          buildCharacter();
+          syncAllControls();
+        });
+      });
+      document.querySelectorAll('.outfit3d-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.outfit3d = btn.dataset.outfit3d;
           buildCharacter();
           syncAllControls();
         });
@@ -2179,28 +2990,36 @@
         buildCharacter();
       });
 
-      // Randomize & Save
       document.getElementById('btn-randomize').addEventListener('click', () => {
         const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
         state.archetype = pick(['humanoid', 'chibi', 'robot']);
         state.skinColor = pick(SKIN_PALETTE);
         state.hairStyle = pick(['short', 'spiky', 'bob', 'bun', 'mohawk', 'none']);
         state.hairColor = pick(HAIR_PALETTE);
+        state.beard = pick(['none', 'full', 'goatee']);
+        state.outfit3d = pick(['casual', 'thobe']);
         state.outfitColor = pick(OUTFIT_PALETTE);
         state.mood = pick(['happy', 'neutral', 'surprised', 'serious']);
         state.eyewear = pick(['none', 'round', 'shades', 'visor']);
-        state.headwear = pick(['none', 'cap', 'headphones', 'crown']);
+        state.headwear = pick(['none', 'ghutra', 'cap', 'headphones', 'crown']);
+        state.face2d = pick(['oval', 'round', 'square']);
+        state.outfit2d = pick(['tee', 'hoodie', 'suit', 'thobe']);
         buildCharacter();
         syncAllControls();
-        showToast('Randomized 3D character!');
+        showToast(`Randomized ${state.mode.toUpperCase()} character!`);
       });
 
       document.getElementById('btn-save-preset').addEventListener('click', () => {
         const num = state.savedPresets.length + 1;
         const preset = {
-          name: `Avatar #${num}`,
+          name: `${state.mode.toUpperCase()} #${num}`,
+          mode: state.mode,
           stance: state.stance,
           archetype: state.archetype,
+          face2d: state.face2d,
+          outfit2d: state.outfit2d,
+          outfit3d: state.outfit3d,
+          beard: state.beard,
           skinColor: state.skinColor,
           hairStyle: state.hairStyle,
           hairColor: state.hairColor,
@@ -2219,7 +3038,6 @@
         showToast(`Saved ${preset.name}!`);
       });
 
-      // Background & Lighting controls
       document.querySelectorAll('.bg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.background = btn.dataset.bg;
@@ -2229,6 +3047,11 @@
             b.classList.toggle('ring-indigo-500', b.dataset.bg === state.background);
           });
         });
+      });
+
+      document.getElementById('toggle-gold-particles').addEventListener('change', (e) => {
+        state.goldParticles = e.target.checked;
+        updateGoldParticles();
       });
 
       document.getElementById('bg-custom-color').addEventListener('input', (e) => {
@@ -2304,7 +3127,6 @@
         });
       });
 
-      // Speech & Emotion Sync
       function updateCharCountAndEmotion() {
         const val = speechTextarea.value;
         document.getElementById('char-count').textContent = `${val.length} chars`;
@@ -2359,12 +3181,13 @@
       });
 
       // ==========================================
-      // 12. INIT
+      // 16. INIT
       // ==========================================
       if (window.lucide) lucide.createIcons();
       buildCharacter();
       applyBackground();
       applyLighting();
+      updateGoldParticles();
       syncAllControls();
       renderSavedPresets();
       updateCharCountAndEmotion();
